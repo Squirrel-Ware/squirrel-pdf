@@ -6,7 +6,7 @@ use lopdf::{
     encryption::crypt_filters::{Aes256CryptFilter, CryptFilter},
     Document, EncryptionState, EncryptionVersion, Object, ObjectId, Permissions, Stream,
 };
-use rand::Rng;
+use rand::RngExt;
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, HashSet},
