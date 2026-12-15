@@ -1,0 +1,61 @@
+name: Windows checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    env:
+      PYTHONUTF8: '1'
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy --target x86_64-pc-windows-msvc
+      - run: cargo +1.91.1 fmt --check
+      - run: cargo +1.91.1 test --locked
+      - run: cargo +1.91.1 clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
+      - run: cargo +1.91.1 build --locked --release --target x86_64-pc-windows-msvc
+      - run: python scripts/check_sources.py
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          for f in ui/*.js; do node --input-type=module --check < "$f" || exit 1; done
+      - name: Stage and build the unsigned installer
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          python installer/runtime.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python installer/manifest.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (!(Test-Path $compiler)) {
+            choco install nsis --version=3.11 -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          & $compiler /INPUTCHARSET UTF8 installer/setup.nsi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install, check PDF registration, exercise Studio and uninstall
+        if: github.event_name == 'workflow_dispatch'
+        run: ./scripts/Test-Install.ps1 -Installer ../Squirrel-PDF-0.8.1-Setup-x64.exe
+      - name: Prepare release files
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          $file = Copy-Item ../Squirrel-PDF-0.8.1-Setup-x64.exe dist -PassThru
+          $digest = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $($file.Name)" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Downloadable test build
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Squirrel-PDF-Windows-x64
+          path: dist/
+          if-no-files-found: error

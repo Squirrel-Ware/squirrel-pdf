@@ -1,0 +1,34 @@
+# Changelog
+
+## 0.8.1 — Squirrel-Ware preview
+
+- Renamed Avan PDF to Squirrel PDF throughout the reader, editor and installer. Added publisher metadata, a squirrel icon and dedicated Windows file registration.
+- Kept the Avan settings and recovery locations for existing readers.
+- Added a manually triggered Windows installer build and installed-product checks.
+
+## 0.8.0 — 2026-12-14 · Preview
+
+- Added Simplified Chinese, Russian, Hindi, German, French, Spanish and Arabic UI options alongside English and Persian. Updated setup and uninstall translations.
+- Added language pickers, Arabic right-to-left layout, local-language tool search and locale coverage tests. Preserved the previous Persian preference and the default dark English profile.
+- Included licensing records, source distributions for three Studio libraries, community templates and Windows build checks.
+- Known limits include machine-assisted translations, some English system or worker messages and only English and Persian OCR. The preview is unsigned. Windows installation remains to be verified.
+
+## 0.7.0
+
+- Added Resume, starred editor tools, task categories, larger menu text and step-by-step guides.
+
+## 0.6.1
+
+- Added explanations for 39 tools, bilingual search and a route to Batch OCR for scans.
+
+## 0.6.0
+
+- Redesigned the reader library, editor and installer.
+
+## 0.5.0
+
+- Introduced the Windows installer and optional Studio.
+
+## 0.4.0
+
+- Added page organization, searchable scans and comparison workflows.

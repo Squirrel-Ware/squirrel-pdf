@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Squirrel PDF</title>
+    <link rel="stylesheet" href="pdf/pdf_viewer.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="studio-theme.css" media="screen" />
+  </head>
+  <body class="dark">
+    <div id="bootstrap">
+      اگر پنجره پاسخ نمی‌دهد، Microsoft Edge WebView2 Runtime را به‌روز کنید و
+      Squirrel PDF را دوباره باز کنید.
+    </div>
+    <header>
+      <div class="brand">
+        <img src="logo.svg" width="36" alt="" /> Squirrel <span>PDF</span>
+      </div>
+      <button id="open" class="sub" data-icon="folder-open" title="Ctrl+O">
+        باز کردن
+      </button>
+      <button id="openTools" data-icon="layout-grid">ابزارها</button
+      ><bdi id="filename"></bdi><span id="changed" hidden>●</span>
+      <div class="grow"></div>
+      <div class="group doc">
+        <button id="save" class="primary" data-icon="save" title="Ctrl+S">
+          ذخیرهٔ کپی
+        </button>
+        <button id="print" data-icon="printer" title="چاپ • Ctrl+P"></button>
+        <button id="find" data-icon="search" title="جست‌وجو • Ctrl+F"></button>
+        <button id="more" data-icon="layout-grid">ابزارها</button><em></em>
+      </div>
+      <button
+        id="recovery"
+        data-icon="notebook-pen"
+        title="بازیابی پیش‌نویس"
+      ></button>
+      <button id="language" data-icon="language" type="button" class="sub" title="Language">
+        <span id="langLabel">فارسی</span>
+      </button>
+      <button id="theme" data-icon="moon" title="تغییر پوسته"></button>
+      <button
+        id="help"
+        data-icon="circle-help"
+        title="راهنما و میان‌برها"
+      ></button>
+      <button id="close" class="doc" data-icon="x" title="بستن سند"></button>
+    </header>
+    <main id="home">
+      <div class="welcome">
+        <section id="dropbox">
+          <div class="scene"></div>
+          <div class="invitation">
+            <h1>میز ویرایش</h1>
+            <p>یک PDF را برای خواندن، ویرایش یا امضا اینجا رها کنید.</p>
+            <button class="primary" id="browse" data-icon="folder-open">
+              انتخاب فایل <kbd dir="ltr">Ctrl+O</kbd>
+            </button>
+          </div>
+        </section>
+        <div id="discover">
+          <button id="searchHome" data-icon="search"><span id="findLabel"></span><kbd dir="ltr">Ctrl+K</kbd></button>
+          <button id="learn" data-icon="book-open"><span id="learnLabel"></span></button>
+        </div>
+        <div id="savedTools" role="group" hidden></div>
+        <div class="section-title">
+          <h2>دسترسی سریع</h2>
+          <button id="allActions">همهٔ ابزارها</button>
+        </div>
+        <div id="quick">
+          <button data-go="merge"><i data-icon="file-stack"></i><div>ادغام PDF<small>ترکیب چند سند</small></div></button>
+          <button data-go="board"><i data-icon="layout-grid"></i><div>مدیریت صفحات<small>استخراج و جابه‌جایی</small></div></button>
+          <button data-go="ocr"><i data-icon="scan-text"></i><div>تشخیص متن<small>اسکن فارسی و انگلیسی</small></div></button>
+          <button data-go="images"><i data-icon="images"></i><div>تصویر به PDF<small>از عکس‌های PNG و JPG</small></div></button>
+        </div>
+        <div class="section-title">
+          <h2>ابزارهای استودیو</h2>
+          <button id="studioActions" data-icon="arrow">مشاهدهٔ همه</button>
+        </div>
+        <div id="studioShelf">
+          <section>
+            <h3>تبدیل سند</h3>
+            <button data-go="importDocx" data-icon="file-output">ورد به PDF</button>
+            <button data-go="xlsx" data-icon="layout-grid">خروجی اکسل</button>
+            <button data-go="pptx" data-icon="monitor">خروجی پاورپوینت</button>
+          </section>
+          <section>
+            <h3>ویرایش و امضا</h3>
+            <button data-go="replaceText" data-icon="type">ویرایش متن اصلی</button>
+            <button data-go="field" data-icon="file-plus-2">ساخت فیلد فرم</button>
+            <button data-go="signPfx" data-icon="signature">امضا با گواهی</button>
+          </section>
+          <section>
+            <h3>مدیریت اسناد</h3>
+            <button data-go="compareAll" data-icon="arrow-left-right">مقایسهٔ کل اسناد</button>
+            <button data-go="batch" data-icon="file-stack">پردازش چند فایل</button>
+            <button data-go="repair" data-icon="shield-check">ترمیم PDF</button>
+          </section>
+        </div>
+      </div>
+    </main>
+    <div id="bar" class="doc">
+      <button id="side" data-icon="panel-right" title="نوار کناری"></button>
+      <div class="group" dir="ltr">
+        <button id="prev" data-icon="chevron-up" title="صفحهٔ قبل"></button>
+        <input id="page" aria-label="صفحه" inputmode="numeric" value="1" /><span
+          >/</span
+        ><span id="total"></span>
+        <button id="next" data-icon="chevron-down" title="صفحهٔ بعد"></button>
+      </div>
+      <em></em>
+      <div class="group" dir="ltr">
+        <button id="out" data-icon="zoom-out" title="کوچک‌نمایی"></button
+        ><button id="scale" title="اندازهٔ واقعی">100%</button>
+        <button id="in" data-icon="zoom-in" title="بزرگ‌نمایی"></button>
+        <button id="fit" data-icon="expand" title="نمایش کل صفحه"></button>
+        <button
+          id="width"
+          data-icon="arrow-left-right"
+          title="برازش عرض"
+        ></button>
+        <button id="rotate" data-icon="rotate-cw" title="چرخش نما"></button>
+        <button
+          id="spread"
+          data-icon="book-open"
+          title="نمای دوصفحه‌ای"
+        ></button>
+      </div>
+      <div class="grow"></div>
+      <div class="group" id="modes">
+        <button
+          data-mode="0"
+          data-icon="mouse-pointer-2"
+          title="انتخاب و خواندن"
+        ></button>
+        <button
+          data-mode="9"
+          data-icon="highlighter"
+          title="برجسته کردن متن"
+        ></button>
+        <button data-mode="15" data-icon="pencil" title="قلم"></button>
+        <button data-mode="3" data-icon="type" title="افزودن نوشته"></button>
+        <button id="stamp" data-icon="image" title="درج تصویر"></button>
+        <button id="sign" data-icon="signature" title="امضای دستی"></button>
+      </div>
+      <em></em>
+      <button id="undo" data-icon="undo-2" title="واگرد"></button>
+      <button id="redo" data-icon="redo-2" title="از نو"></button>
+    </div>
+    <div class="strip" id="custom" hidden>
+      <span id="hint"></span
+      ><input type="color" id="color" value="#086b61" title="رنگ" /><input
+        type="range"
+        id="size"
+        title="اندازه"
+      /><button id="done" class="sub" data-icon="check">پایان</button>
+    </div>
+    <div class="strip" id="searchbar" hidden>
+      <button id="stop" data-icon="x" title="پایان جست‌وجو"></button
+      ><input id="query" dir="auto" placeholder="جست‌وجو در سند" /><span
+        id="count"
+      ></span
+      ><button id="up" data-icon="chevron-up" title="قبلی"></button
+      ><button id="down" data-icon="chevron-down" title="بعدی"></button
+      ><label><input id="whole" type="checkbox" /> واژهٔ کامل</label>
+    </div>
+    <div id="workspace" class="doc">
+      <aside>
+        <nav>
+          <button
+            data-tab="thumbs"
+            data-icon="layout-grid"
+            title="صفحات"
+          ></button
+          ><button data-tab="toc" data-icon="list" title="فهرست"></button
+          ><button
+            data-tab="marks"
+            data-icon="bookmark"
+            title="نشانک‌ها"
+          ></button>
+        </nav>
+        <div id="thumbs"></div>
+        <div id="toc" hidden></div>
+        <div id="marks" hidden></div>
+      </aside>
+      <div id="paper">
+        <div id="container" dir="ltr">
+          <div id="viewer" class="pdfViewer"></div>
+        </div>
+      </div>
+    </div>
+    <footer class="doc">
+      <button id="mark" data-icon="bookmark-plus">نشانک</button
+      ><span id="status"></span>
+      <div class="grow"></div>
+      <button id="night" data-icon="moon">حالت مطالعهٔ شب</button
+      ><button id="info" data-icon="info">مشخصات سند</button>
+    </footer>
+    <dialog id="modal" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="cancel" data-icon="x" title="بستن"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="busy" hidden>
+      <div>
+        <div class="spinner"></div>
+        <span id="progress" role="status"></span
+        ><button hidden id="abortJob"></button>
+      </div>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <div id="prints"></div>
+    <script src="ocr/tesseract.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

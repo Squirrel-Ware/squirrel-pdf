@@ -1,0 +1,17 @@
+* -text
+*.rs text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.ps1 text eol=crlf
+*.nsi text eol=lf
+*.gz binary
+*.pdf binary
+*.png binary
+*.woff2 binary
+*.ttf binary
+ui/pdf/** linguist-vendored
+ui/ocr/** linguist-vendored
+ui/icons/** linguist-vendored
+third_party/** linguist-vendored
