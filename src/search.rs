@@ -132,3 +132,41 @@ mod tests {
         assert!(find(&file, "one", || true).is_err());
     }
 }
+
+#[cfg(test)]
+#[test]
+fn diagnose_persian_extraction() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("Guide-FA.pdf");
+    let doc = lopdf::Document::load(&path).unwrap();
+
+    let mut raw = String::new();
+
+    for chunk in doc.extract_text_chunks(&[1]) {
+        match chunk {
+            Ok(text) => raw.push_str(&text),
+            Err(err) => eprintln!("EXTRACTION ERROR: {err:?}"),
+        }
+    }
+
+    let normalized = fold(&raw);
+    let query = fold("\u{635}\u{641}\u{62d}\u{647}");
+    let reversed: String = query.chars().rev().collect();
+
+    eprintln!("RAW: {:?}", raw.chars().take(4000).collect::<String>());
+    eprintln!(
+        "NORMALIZED: {:?}",
+        normalized.chars().take(4000).collect::<String>()
+    );
+    eprintln!("DIRECT MATCH: {}", normalized.contains(&query));
+    eprintln!("REVERSE MATCH: {}", normalized.contains(&reversed));
+    eprintln!(
+        "PRESENTATION FORMS: {}",
+        raw.chars()
+            .any(|c| matches!(c, '\u{fb50}'..='\u{fdff}' | '\u{fe70}'..='\u{fefc}'))
+    );
+
+    assert!(
+        normalized.contains(&query),
+        "Diagnostic direct match failed"
+    );
+}
