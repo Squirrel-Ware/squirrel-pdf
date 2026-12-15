@@ -216,7 +216,185 @@ Section "Squirrel PDF" Core
   WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
+!macro LegacyRuntimeCleanup
+  ClearErrors
+  Delete "$INSTDIR\Studio\_msi.pyd"
+  IfFileExists "$INSTDIR\Studio\_msi.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\_msi.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_avif.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_avif.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_avif.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imaging.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imaging.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imaging.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imagingcms.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imagingcms.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imagingcms.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imagingft.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imagingft.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imagingft.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imagingmath.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imagingmath.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imagingmath.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imagingmorph.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imagingmorph.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imagingmorph.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_imagingtk.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_imagingtk.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_imagingtk.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\PIL\_webp.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\PIL\_webp.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\PIL\_webp.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\_cffi_backend.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\_cffi_backend.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\_cffi_backend.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\bidi\bidi.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\bidi\bidi.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\bidi\bidi.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\charset_normalizer\cd.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\charset_normalizer\cd.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\charset_normalizer\cd.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\charset_normalizer\md.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\charset_normalizer\md.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\charset_normalizer\md.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\_elementpath.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\_elementpath.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\_elementpath.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\builder.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\builder.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\builder.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\etree.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\etree.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\etree.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\html\_difflib.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\html\_difflib.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\html\_difflib.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\html\diff.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\html\diff.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\html\diff.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\objectify.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\objectify.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\objectify.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\lxml\sax.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\lxml\sax.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\lxml\sax.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\pikepdf\_core.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\pikepdf\_core.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\pikepdf\_core.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\yaml\_yaml.cp312-win_amd64.pyd"
+  IfFileExists "$INSTDIR\Studio\packages\yaml\_yaml.cp312-win_amd64.pyd" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\yaml\_yaml.cp312-win_amd64.pyd"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\python312._pth"
+  IfFileExists "$INSTDIR\Studio\python312._pth" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\python312._pth"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\python312.dll"
+  IfFileExists "$INSTDIR\Studio\python312.dll" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\python312.dll"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\python312.zip"
+  IfFileExists "$INSTDIR\Studio\python312.zip" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\python312.zip"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+!macroend
 Section "$(Extras)" Studio
+  !insertmacro LegacyRuntimeCleanup
   SetOutPath "$INSTDIR\Studio"
   WriteRegDWORD HKCU "${ARP}" "Studio" 1
   File /r "../../runtime/*"
