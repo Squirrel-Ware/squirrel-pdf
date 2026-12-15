@@ -1,0 +1,12 @@
+Python 3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]
+build==1.6.1
+colorama==0.4.6
+delvewheel==1.13.4
+lxml==6.2.1
+packaging==26.4
+pefile==2024.8.26
+pikepdf @ file:///D:/a/squirrel-pdf/squirrel-pdf/wheelhouse/pikepdf-10.18.4-cp313-cp313-win_amd64.whl#sha256=e32cbe1d92798a2ec08aa4c1b5a2e5d68cf340200652ca845f529e681b03ed22
+pillow==13.0.0
+pyproject_hooks==1.3.3
+QPDF=12.4.3
+QPDF archive SHA256=ca71e0cf021ba87613d791ac4c5ce735c10b6e21aee3ed1dae40a87f48cb7e30
