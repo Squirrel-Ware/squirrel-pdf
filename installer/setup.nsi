@@ -6,6 +6,7 @@ SetCompressorDictSize 32
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
+!include "Sections.nsh"
 !define APP "Squirrel PDF"
 !define PROG "SquirrelPDF.Document"
 !define CAP "Software\SquirrelPDF\Capabilities"
@@ -136,6 +137,7 @@ Function .onInit
   SetShellVarContext current
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Squirrel PDF"
   !insertmacro MUI_LANGDLL_DISPLAY
+  Call RestoreComponentChoices
 FunctionEnd
 Function un.onInit
   SetRegView 64
@@ -410,6 +412,68 @@ Section "$(Desktop)" Desk
   WriteRegDWORD HKCU "${ARP}" "DesktopShortcut" 1
   CreateShortcut "$DESKTOP\Squirrel PDF.lnk" "$INSTDIR\SquirrelPDF.exe"
 SectionEnd
+Section "-SaveComponentChoices"
+  SectionGetFlags ${Studio} $0
+  IntOp $0 $0 & ${SF_SELECTED}
+  ${If} $0 == 0
+    WriteRegDWORD HKCU "${ARP}" "Studio" 0
+  ${Else}
+    WriteRegDWORD HKCU "${ARP}" "Studio" 1
+  ${EndIf}
+
+  SectionGetFlags ${Desk} $0
+  IntOp $0 $0 & ${SF_SELECTED}
+  ${If} $0 == 0
+    Delete "$DESKTOP\Squirrel PDF.lnk"
+    WriteRegDWORD HKCU "${ARP}" "DesktopShortcut" 0
+  ${Else}
+    WriteRegDWORD HKCU "${ARP}" "DesktopShortcut" 1
+  ${EndIf}
+SectionEnd
+
+Function RestoreComponentChoices
+  ClearErrors
+  ReadRegStr $0 HKCU "${ARP}" "InstallLocation"
+
+  ${If} $0 == $INSTDIR
+    ClearErrors
+    ReadRegDWORD $1 HKCU "${ARP}" "Studio"
+
+    ${If} ${Errors}
+      StrCpy $1 0
+    ${EndIf}
+
+    ${If} $1 == 1
+      !insertmacro SelectSection ${Studio}
+      SectionGetFlags ${Studio} $2
+      IntOp $2 $2 | ${SF_RO}
+      SectionSetFlags ${Studio} $2
+    ${Else}
+      !insertmacro UnselectSection ${Studio}
+    ${EndIf}
+
+    IfFileExists "$DESKTOP\Squirrel PDF.lnk" desktop_present desktop_absent
+
+    desktop_present:
+      !insertmacro SelectSection ${Desk}
+      Goto check_runtime
+
+    desktop_absent:
+      !insertmacro UnselectSection ${Desk}
+  ${EndIf}
+
+  check_runtime:
+  IfFileExists "$INSTDIR\Studio\*.*" runtime_present choices_done
+
+  runtime_present:
+    !insertmacro SelectSection ${Studio}
+    SectionGetFlags ${Studio} $2
+    IntOp $2 $2 | ${SF_RO}
+    SectionSetFlags ${Studio} $2
+
+  choices_done:
+FunctionEnd
+
 Section "Uninstall"
   !insertmacro CheckRunning
   DeleteRegValue HKCU "Software\RegisteredApplications" "${APP}"
