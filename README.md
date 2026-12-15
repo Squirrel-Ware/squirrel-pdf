@@ -1,17 +1,85 @@
-# Squirrel PDF
+<div align="center">
 
-A Windows PDF reader from **Squirrel-Ware** with a Rust core, local English and Persian OCR, page organization and optional document tools.
+# 🐿️ Squirrel PDF
 
-**0.8.1 preview · Windows 10/11 x64 · Unsigned**  
-[فارسی](README-FA.txt) · [Release notes](docs/RELEASE-0.8.1.md) · [Build](#building) · [Privacy](docs/PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+### Small software. Big possibilities.
 
-![Squirrel PDF reading desk with sample documents](docs/reader-preview.png)
+**Free and open-source PDF reader and editor for Windows.**
+
+<p align="center">
+<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/github/stars/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Stars"> <img src="https://img.shields.io/github/forks/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Forks"> <img src="https://img.shields.io/github/downloads/Squirrel-Ware/squirrel-pdf/total?style=flat-square" alt="Downloads">
+</p>
+
+---
+
+## 🌐 Choose Your Language
+
+<p align="center">
+<a href="README.md"><img src="https://flagcdn.com/w40/gb.png" width="25" alt="English"> <b>English</b></a> &nbsp; | &nbsp; <a href="docs/readme/fa.md"><img src="https://flagcdn.com/w40/ir.png" width="25" alt="Persian"> <b>فارسی</b></a> &nbsp; | &nbsp; <a href="docs/readme/zh.md"><img src="https://flagcdn.com/w40/cn.png" width="25" alt="Chinese"> <b>简体中文</b></a> &nbsp; | &nbsp; <a href="docs/readme/hi.md"><img src="https://flagcdn.com/w40/in.png" width="25" alt="Hindi"> <b>हिन्दी</b></a> &nbsp; | &nbsp; <a href="docs/readme/ar.md"><img src="https://flagcdn.com/w40/sa.png" width="25" alt="Arabic"> <b>العربية</b></a>
+</p>
+
+---
+
+## 📥 Download Squirrel PDF
+
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+
+**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt)
+
+</div>
+
+---
+
+## 👋 About Squirrel PDF
+
+Squirrel PDF is a free and open-source Windows PDF application from **Squirrel-Ware**, with a native Rust core, local English and Persian OCR, page organization and optional Studio document tools.
+
+## ✨ Features
+
+| Feature | Description |
+| --- | --- |
+| 📖 PDF Reader | Read and navigate PDF documents. |
+| 📝 PDF Editor | Edit and annotate documents using supported tools. |
+| 🛠️ Document Tools | 39 document tools. |
+| 🔍 Offline OCR | English and Persian text recognition. |
+| 🌍 Multilingual | Nine application interface languages. |
+| 📑 Page Organization | Arrange and manage PDF pages. |
+| 🧩 Studio | Optional advanced document processing and conversion. |
+| 🔒 Local Processing | Offline OCR and local document tools. |
+| 💬 Translation | Optional online translation using your own credentials. |
+| 🦀 Rust | Native Rust core. |
+| 🔓 Open Source | Original application code licensed under MIT. |
+
+## 📸 Screenshots
+
+### 📖 PDF Reader
+
+![Squirrel PDF Reader](docs/reader-preview.png)
 
 *Native reader layout rendered with sample filenames.*
 
-![Squirrel PDF editor with English labels in dark mode](docs/editor-preview.png)
+### 📝 PDF Editor
 
-Find installers on the [Squirrel PDF releases page](https://github.com/Squirrel-Ware/squirrel-pdf/releases). A source ZIP contains code and build resources. For installation use the x64 setup executable from a release. Treat this preview as a test build. Keep original documents and verify all exported copies.
+![Squirrel PDF Editor](docs/editor-preview.png)
+
+## 🚀 Getting Started
+
+Download the Windows x64 setup executable from the Releases page. Verify its SHA-256 checksum before running it. Studio is optional.
+
+> [!IMPORTANT]
+> This is an unsigned preview. Windows may display an unknown publisher warning. Security and stability are not guaranteed. Keep original documents and verify all exported copies.
+
+[📋 Release notes](docs/RELEASE-0.8.1.md) · [🛠️ Build](#building) · [🔒 Privacy](docs/PRIVACY.md) · [🤝 Contributing](CONTRIBUTING.md) · [🛡️ Security](SECURITY.md) · [📜 License](LICENSE)
+
+---
+
+## 📚 Detailed Documentation
 
 ## Language and tools
 
