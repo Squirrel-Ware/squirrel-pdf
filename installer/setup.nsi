@@ -162,9 +162,15 @@ FunctionEnd
   IfErrors blocked
   FileClose $1
   checkstudio:
-  IfFileExists "$INSTDIR\Studio\python312.dll" 0 done
+  IfFileExists "$INSTDIR\Studio\python312.dll" 0 checkstudio313
   ClearErrors
   FileOpen $1 "$INSTDIR\Studio\python312.dll" a
+  IfErrors blocked
+  FileClose $1
+  checkstudio313:
+  IfFileExists "$INSTDIR\Studio\python313.dll" 0 done
+  ClearErrors
+  FileOpen $1 "$INSTDIR\Studio\python313.dll" a
   IfErrors blocked
   FileClose $1
   Goto done

@@ -11,8 +11,8 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parents[1] / "runtime"
-URL = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip"
-DIGEST = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+URL = "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip"
+DIGEST = "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
 
 
 def stage():
@@ -29,7 +29,7 @@ def stage():
         dest = folder / "runtime"
         with zipfile.ZipFile(emb) as bundle:
             bundle.extractall(dest)
-        (dest / "python312._pth").write_bytes(b"python312.zip\n.\npackages\n")
+        (dest / "python313._pth").write_bytes(b"python313.zip\n.\npackages\n")
         packages = dest / "packages"
         subprocess.run(
             [
@@ -43,9 +43,9 @@ def stage():
                 "--platform",
                 "win_amd64",
                 "--python-version",
-                "312",
+                "313",
                 "--abi",
-                "cp312",
+                "cp313",
                 "--implementation",
                 "cp",
                 "--target",
