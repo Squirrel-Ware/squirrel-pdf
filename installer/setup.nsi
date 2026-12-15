@@ -220,6 +220,20 @@ Section "Squirrel PDF" Core
 SectionEnd
 !macro LegacyRuntimeCleanup
   ClearErrors
+  Delete "$INSTDIR\Studio\packages\pikepdf.libs\msvcp140-7c26614e1d733892c2deac7e245ce115.dll"
+  IfFileExists "$INSTDIR\Studio\packages\pikepdf.libs\msvcp140-7c26614e1d733892c2deac7e245ce115.dll" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\pikepdf.libs\msvcp140-7c26614e1d733892c2deac7e245ce115.dll"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
+  Delete "$INSTDIR\Studio\packages\pikepdf.libs\qpdf30-14efc7eef6c9cae2095b94960308fa11.dll"
+  IfFileExists "$INSTDIR\Studio\packages\pikepdf.libs\qpdf30-14efc7eef6c9cae2095b94960308fa11.dll" 0 +5
+  DetailPrint "Cleanup failed: $INSTDIR\Studio\packages\pikepdf.libs\qpdf30-14efc7eef6c9cae2095b94960308fa11.dll"
+  MessageBox MB_ICONSTOP|MB_OK "Unable to remove an obsolete Studio runtime file." /SD IDOK
+  SetErrorLevel 1
+  Abort
+  ClearErrors
   Delete "$INSTDIR\Studio\_msi.pyd"
   IfFileExists "$INSTDIR\Studio\_msi.pyd" 0 +5
   DetailPrint "Cleanup failed: $INSTDIR\Studio\_msi.pyd"

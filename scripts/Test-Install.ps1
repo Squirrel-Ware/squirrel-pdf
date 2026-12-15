@@ -12,6 +12,12 @@ try {
         throw "Unexpected embedded Python version: $version"
     }
     Write-Host "Embedded Python: $version"
+
+    $qpdf = & $python -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
+    if ($LASTEXITCODE -ne 0 -or $qpdf -ne "12.4.3") {
+        throw "Unexpected QPDF version: $qpdf"
+    }
+    Write-Host "QPDF version: $qpdf"
     $legacy = @(Get-ChildItem "$base\Studio" -Recurse -File |
         Where-Object { $_.Name -match "python312|cp312" })
     if ($legacy.Count -gt 0) {
@@ -28,6 +34,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Installed application checks failed' }
     Write-Host "Testing simulated legacy runtime cleanup"
     $obsoleteFiles = @(
+        'packages\pikepdf.libs\msvcp140-7c26614e1d733892c2deac7e245ce115.dll'
+        'packages\pikepdf.libs\qpdf30-14efc7eef6c9cae2095b94960308fa11.dll'
         '_msi.pyd'
         'packages\PIL\_avif.cp312-win_amd64.pyd'
         'packages\PIL\_imaging.cp312-win_amd64.pyd'
@@ -79,6 +87,12 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "Installed application checks failed after upgrade"
     }
+
+    $qpdf = & $python -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
+    if ($LASTEXITCODE -ne 0 -or $qpdf -ne "12.4.3") {
+        throw "Unexpected QPDF version: $qpdf"
+    }
+    Write-Host "QPDF version: $qpdf"
     Write-Host "Simulated legacy runtime cleanup PASSED"
     $reader = (Get-Item "$base\SquirrelPDF.exe").VersionInfo
     if ($reader.CompanyName -ne 'Squirrel-Ware' -or $reader.ProductName -ne 'Squirrel PDF') {
