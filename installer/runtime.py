@@ -31,6 +31,9 @@ def stage():
             bundle.extractall(dest)
         (dest / "python313._pth").write_bytes(b"python313.zip\n.\npackages\n")
         packages = dest / "packages"
+        wheel = HERE.parent / "third_party" / "wheels" / "pikepdf-10.18.4-cp313-cp313-win_amd64.whl"
+        if hashlib.sha256(wheel.read_bytes()).hexdigest() != "e32cbe1d92798a2ec08aa4c1b5a2e5d68cf340200652ca845f529e681b03ed22":
+            raise SystemExit("Unexpected patched pikepdf digest")
         subprocess.run(
             [
                 sys.executable,
@@ -51,6 +54,7 @@ def stage():
                 "--target",
                 str(packages),
                 "--require-hashes",
+                str(wheel),
                 "-r",
                 str(HERE / "requirements-win.lock"),
             ],
