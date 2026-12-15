@@ -47,9 +47,20 @@ jobs:
           }
           Push-Location installer
           try {
-            & $compiler /INPUTCHARSET UTF8 setup.nsi
+            # NSIS on Windows needs native separators for compile-time file globs.
+            # Keep the original cross-platform script unchanged.
+            $script = Get-Content setup.nsi -Raw -Encoding utf8
+            $script = [regex]::Replace($script, '(?m)^(\s*(?:File\s+(?:/oname=\S+\s+|/r\s+)?|OutFile\s+|!define\s+MUI_(?:UN)?ICON\s+)")([^"\r\n]+)(")', {
+              param($m)
+              $m.Groups[1].Value + $m.Groups[2].Value.Replace('/', '\') + $m.Groups[3].Value
+            })
+            $script = $script.Replace('..\target\x86_64-pc-windows-msvc\release\squirrel-pdf.exe', $reader)
+            if (!(Test-Path -LiteralPath $reader -PathType Leaf)) { throw "Executable missing before NSIS: $reader" }
+            Set-Content -LiteralPath setup-ci.nsi -Value $script -Encoding utf8BOM
+            & $compiler /INPUTCHARSET UTF8 setup-ci.nsi
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           } finally {
+            Remove-Item setup-ci.nsi -ErrorAction SilentlyContinue
             Pop-Location
           }
       - name: Install, check PDF registration, exercise Studio and uninstall
