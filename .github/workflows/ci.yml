@@ -12,6 +12,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
       RUSTFLAGS: -C target-feature=+crt-static
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -30,6 +31,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
+          $reader = Join-Path $env:GITHUB_WORKSPACE "target/x86_64-pc-windows-msvc/release/squirrel-pdf.exe"
+          if (!(Test-Path -LiteralPath $reader -PathType Leaf)) {
+            Get-ChildItem (Join-Path $env:GITHUB_WORKSPACE "target") -Recurse -Filter *.exe | Select-Object -ExpandProperty FullName
+            throw "Expected Rust executable not found: $reader"
+          }
           python installer/runtime.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python installer/manifest.py
@@ -39,8 +45,13 @@ jobs:
             choco install nsis --version=3.11 -y --no-progress
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-          & $compiler /INPUTCHARSET UTF8 installer/setup.nsi
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location installer
+          try {
+            & $compiler /INPUTCHARSET UTF8 setup.nsi
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
       - name: Install, check PDF registration, exercise Studio and uninstall
         if: github.event_name == 'workflow_dispatch'
         run: ./scripts/Test-Install.ps1 -Installer ../Squirrel-PDF-0.8.1-Setup-x64.exe
