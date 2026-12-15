@@ -6,6 +6,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 base = Path(__file__).resolve().parent
 assets = (base / "web").resolve()
+
+
+def build_asset_map():
+    allowed = {}
+    for entry in assets.rglob("*"):
+        path = entry.resolve()
+        if path.is_relative_to(assets) and path.is_file():
+            allowed[entry.relative_to(assets).as_posix()] = path
+    return allowed
+
+
+asset_map = build_asset_map()
 prefix = "/" + secrets.token_urlsafe(28) + "/"
 last = time.monotonic()
 gate = threading.BoundedSemaphore(2)
@@ -50,8 +62,8 @@ class Session(BaseHTTPRequestHandler):
         if not self.valid():
             return self.reply(404)
         key = self.path[len(prefix) :].split("?")[0] or "index.html"
-        path = (assets / key).resolve()
-        if not path.is_relative_to(assets) or not path.is_file():
+        path = asset_map.get(key)
+        if path is None:
             return self.reply(404)
         data = path.read_bytes()
         if key == "index.html":
