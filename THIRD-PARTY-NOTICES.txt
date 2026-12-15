@@ -9,7 +9,7 @@ Squirrel PDF Reader 0.8.1 | Third-party software notices
 * WebView2Loader 1.0.3650.58 by Microsoft.
 * The Rust dependencies listed below accompany the Windows MSVC build.
 
-* Optional Studio component: CPython 3.12.10 (Studio/LICENSE.txt), DejaVu
+* Optional Studio component: CPython 3.13.17 (Studio/LICENSE.txt), DejaVu
   fonts (Studio/FONT-NOTICES.txt) and Python packages. Package licenses
   and metadata are installed inside Studio/packages, including the PDFium
   distribution. See installer/requirements-win.lock for the dependency list.
