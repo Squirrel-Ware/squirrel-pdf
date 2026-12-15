@@ -1,17 +1,111 @@
-# Squirrel PDF
 
-A Windows PDF reader from **Squirrel-Ware** with a Rust core, local English and Persian OCR, page organization and optional document tools.
+<div align="center">
 
-**0.8.1 preview · Windows 10/11 x64 · Unsigned**  
-[فارسی](README-FA.txt) · [Release notes](docs/RELEASE-0.8.1.md) · [Build](#building) · [Privacy](docs/PRIVACY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+# 🐿️ Squirrel PDF
 
-![Squirrel PDF reading desk with sample documents](docs/reader-preview.png)
+### Small software. Big possibilities.
+
+**Free, lightweight and open-source PDF reader and editor for Windows.**
+
+<p align="center">
+<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/github/stars/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Stars"> <img src="https://img.shields.io/github/forks/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Forks"> <img src="https://img.shields.io/github/downloads/Squirrel-Ware/squirrel-pdf/total?style=flat-square" alt="Downloads">
+</p>
+
+---
+
+## 🌐 Choose Your Language
+
+<p align="center">
+<a href="README.md"><img src="https://flagcdn.com/w40/gb.png" width="25" alt="English"> <b>English</b></a> &nbsp; | &nbsp; <a href="docs/readme/fa.md"><img src="https://flagcdn.com/w40/ir.png" width="25" alt="Persian"> <b>فارسی</b></a> &nbsp; | &nbsp; <a href="docs/readme/zh.md"><img src="https://flagcdn.com/w40/cn.png" width="25" alt="Chinese"> <b>简体中文</b></a> &nbsp; | &nbsp; <a href="docs/readme/hi.md"><img src="https://flagcdn.com/w40/in.png" width="25" alt="Hindi"> <b>हिन्दी</b></a> &nbsp; | &nbsp; <a href="docs/readme/ar.md"><img src="https://flagcdn.com/w40/sa.png" width="25" alt="Arabic"> <b>العربية</b></a>
+</p>
+
+---
+
+## 📥 Download
+
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+
+**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt) · [📋 Release Notes](https://github.com/Squirrel-Ware/squirrel-pdf/releases/tag/v0.8.1)
+
+[🛠️ Build](#building) · [🔒 Privacy](docs/PRIVACY.md) · [🤝 Contributing](CONTRIBUTING.md) · [🛡️ Security](SECURITY.md) · [📜 License](LICENSE)
+
+</div>
+
+---
+
+## 👋 About Squirrel PDF
+
+Squirrel PDF is a free and open-source Windows PDF application developed by **Squirrel-Ware**, with a native Rust core, local OCR, page organization, an advanced editor and optional Studio document processing tools.
+
+Our goal is to create practical, lightweight and accessible software without unnecessary complexity.
+
+## ✨ Key Features
+
+| Feature | Description |
+| :--- | :--- |
+| 📖 Native PDF Reader | Read, search and navigate PDF documents. |
+| 📝 Advanced Editor | Annotations, forms, signatures and document editing. |
+| 🛠️ Document Tools | 39 tools for working with PDF documents. |
+| 🔍 Offline OCR | Local English and Persian text recognition. |
+| 📑 Page Organization | Reorder, rotate, extract and remove pages. |
+| 🔄 Document Conversion | Supported Word, Excel, PowerPoint, image and text exports. |
+| 🎨 Themes | Dark, Light and AMOLED reader themes. |
+| 🌍 Multilingual | Nine application interface languages. |
+| 📚 Library | Recent files, favorites, bookmarks and open tabs. |
+| 🧩 Studio | Optional advanced document processing. |
+| 🔒 Local Processing | Local document tools and offline OCR. |
+| 💬 Online Translation | Optional Microsoft Azure translation with user-provided credentials. |
+| 🦀 Rust Core | Native Windows reader powered by Rust. |
+| 🔓 Open Source | Original application code licensed under MIT. |
+
+## 📸 Screenshots
+
+### 📖 Native PDF Reader
+
+<p align="center">
+<img src="docs/reader-preview.png" width="900" alt="Squirrel PDF Reader">
+</p>
 
 *Native reader layout rendered with sample filenames.*
 
-![Squirrel PDF editor with English labels in dark mode](docs/editor-preview.png)
+### 📝 Advanced PDF Editor
 
-Find installers on the [Squirrel PDF releases page](https://github.com/Squirrel-Ware/squirrel-pdf/releases). A source ZIP contains code and build resources. For installation use the x64 setup executable from a release. Treat this preview as a test build. Keep original documents and verify all exported copies.
+<p align="center">
+<img src="docs/editor-preview.png" width="900" alt="Squirrel PDF Editor">
+</p>
+
+## 💻 System Requirements
+
+| Component | Requirement |
+| :--- | :--- |
+| Operating system | Windows 10 or Windows 11 |
+| Architecture | x64 |
+| Advanced editor | Microsoft Edge WebView2 Runtime |
+| Studio | Optional, bundled Python runtime |
+| Microsoft Office | Not required for Studio |
+| System Python | Not required for Studio |
+| Internet | Not required for offline OCR and local document tools |
+
+## 🚀 Getting Started
+
+1. Download the Windows x64 installer from the Releases page.
+2. Verify its SHA-256 checksum.
+3. Run the installer.
+4. Choose whether to install the optional Studio component.
+5. Launch Squirrel PDF.
+
+> [!IMPORTANT]
+> This is an unsigned preview release. Windows may display an unknown publisher warning. Security and stability are not guaranteed. Keep original documents and verify all exported copies.
+
+> [!NOTE]
+> Some advanced operations require Studio. Document conversions may not preserve the original layout. Offline OCR currently supports English and Persian.
+
 
 ## Language and tools
 
