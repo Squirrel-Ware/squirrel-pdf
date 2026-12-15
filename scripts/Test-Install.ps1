@@ -13,7 +13,7 @@ try {
     }
     Write-Host "Embedded Python: $version"
 
-    $qpdf = & $python -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
+    $qpdf = & $python -I -B -X utf8 -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
     if ($LASTEXITCODE -ne 0 -or $qpdf -ne "12.4.3") {
         throw "Unexpected QPDF version: $qpdf"
     }
@@ -88,7 +88,7 @@ try {
         throw "Installed application checks failed after upgrade"
     }
 
-    $qpdf = & $python -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
+    $qpdf = & $python -I -B -X utf8 -c "import pikepdf; print(pikepdf.__libqpdf_version__)"
     if ($LASTEXITCODE -ne 0 -or $qpdf -ne "12.4.3") {
         throw "Unexpected QPDF version: $qpdf"
     }
@@ -108,6 +108,24 @@ try {
 $deadline = (Get-Date).AddSeconds(60)
 while ((Test-Path $base) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
 if ((Test-Path $base) -or (Test-Path 'HKCU:\Software\Classes\SquirrelPDF.Document')) {
+
+    Write-Host "===== UNINSTALL DIAGNOSTICS ====="
+
+    if (Test-Path -LiteralPath $base) {
+        Write-Host "Remaining installation files:"
+        Get-ChildItem -LiteralPath $base -Recurse -Force |
+            Select-Object FullName, Length |
+            Format-List
+    }
+
+    $progId = 'HKCU:\Software\Classes\SquirrelPDF.Document'
+
+    if (Test-Path -LiteralPath $progId) {
+        Write-Host "Remaining PDF registration:"
+        Get-Item -LiteralPath $progId
+        Get-ChildItem -LiteralPath $progId -Recurse
+    }
+
     throw 'Install directory or PDF registration still exists'
 }
 
