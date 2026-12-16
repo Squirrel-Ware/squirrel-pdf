@@ -364,9 +364,10 @@ export async function studio(id, api) {
   if (id === "signPfx") {
     const [file] = await files(".pfx,.p12");
     if (!file) return;
-    const options = await ask(
+    const preview = await render(page(),0.45,doc,0,400000);
+    const consent = ask(
       title,
-      input("pfxPass", t("Certificate password", "رمز گواهی"), "password") +
+      '<div id="signDoc"></div><div id="signPage"></div>' + input("pfxPass", t("Certificate password", "رمز گواهی"), "password") +
         input("reason", t("Reason", "علت امضا")) +
         hint(
           t(
@@ -377,6 +378,10 @@ export async function studio(id, api) {
       t("Sign PDF", "امضای PDF"),
       () => ({ pass: $("pfxPass").value, reason: $("reason").value }),
     );
+    $("signDoc").textContent = $("filename").textContent + " · " + page() + "/" + doc.numPages;
+    $("signPage").append(preview);
+    const options = await consent;
+    preview.width = 0;
     if (options)
       await output([await original(), await file.arrayBuffer()], options);
     return;

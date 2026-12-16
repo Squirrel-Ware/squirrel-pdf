@@ -1,5 +1,5 @@
 use super::{Act, App, Canvas, Message};
-use avan::search::{find, Matches};
+use squirrel_pdf::search::{find, Matches};
 use std::path::PathBuf;
 use std::sync::{
     atomic::{AtomicU64, Ordering::Relaxed},

@@ -10,17 +10,34 @@ from roundtrip import sample, read, run
 root = Path("ui").resolve()
 outputs = {}
 errors = []
+unified = os.getenv("TEST_UNIFIED")
+incoming = {}
 
 
 def respond(route):
     req = route.request
     path = urlparse(req.url).path
     if path.startswith("/api/"):
-        assert req.headers["x-avan"] == "1"
+        assert req.headers["x-squirrel"] == "1"
         result = b"\0"
         if path.startswith("/api/save/"):
             outputs[path.split("/")[-1]] = req.post_data_buffer
             result = b"\1"
+        if unified and path in ("/api/initial","/api/pick") and incoming:
+            route.fulfill(body=incoming["name"] + b"\0" + incoming["pdf"],
+                          content_type="application/octet-stream",headers={"X-Document":"1"})
+            return
+        if unified and path == "/api/save/pdf":
+            result = b'\1[2,"copy.pdf"]'
+        if unified and path == "/api/studio":
+            import json, struct
+            b=req.post_data_buffer
+            n=struct.unpack("<I",b[:4])[0]
+            job=json.loads(b[4:4+n])
+            if job["op"]=="signPfx":
+                outputs["sent"]=b[4+n:4+n+job["sizes"][0]]
+                route.fulfill(body=outputs["sent"],content_type="application/octet-stream")
+                return
         if path == "/api/studio":
             import sys
 
@@ -62,9 +79,9 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             else None
         ),
     )
-    p.route("http://avan.localhost/**", respond)
+    p.route("http://squirrel.localhost/**", respond)
     p.set_default_timeout(10000)
-    p.goto("http://avan.localhost/")
+    p.goto("http://squirrel.localhost/")
 
     def wait(ms=400):
         p.wait_for_timeout(ms)
@@ -118,9 +135,88 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     def capture(name):
         wait(150)
         if os.environ.get("REVIEW_SCREENS"):
-            p.screenshot(path="/tmp/avan-" + name + ".png")
+            p.screenshot(path="/tmp/squirrel-" + name + ".png")
 
     layout("en", True)
+    if unified:
+        base = read(sample(2))
+        w = fitz.Widget()
+        w.field_name = "full_name"
+        w.field_type = fitz.PDF_WIDGET_TYPE_TEXT
+        w.rect = fitz.Rect(65,380,270,415)
+        base[0].add_widget(w)
+        incoming.update(name=b"test.pdf",pdf=base.tobytes())
+        p.add_init_script("""window.squirrel={embedded:true,read:true,lang:'en',page:2,marks:[2],studio:true};
+             window.sent=[]; window.ipc={postMessage:s=>window.sent.push(s)}""")
+        p.reload()
+        p.wait_for_selector("#backReader")
+        done()
+        assert p.input_value("#page")=="2" and p.is_visible("#switchMode")
+        if os.getenv("REVIEW_SCREENS"): p.screenshot(path="../read.png")
+        assert "on" in p.get_attribute("#mark","class")
+        assert not p.is_visible("#modes")
+        click("switchMode")
+        assert p.is_visible("#modes")
+        click("prev")
+        wait()
+        click("prefs")
+        click("pref-sepia")
+        if os.getenv("REVIEW_SCREENS"): p.screenshot(path="../settings.png")
+        click("pref-restore")
+        assert p.evaluate("window.sent.includes('preferences:[false,true,false,false]')")
+        click("cancel")
+        p.locator("#viewer input").first.fill("Form 123")
+        wait()
+        form=save()
+        assert next(form[0].widgets()).field_value=="Form 123"
+        assert p.inner_text("#filename")=="copy.pdf"
+        click("more")
+        click("group-studio")
+        choose("tool-signPfx",test_file("dummy.pfx",b"placeholder"))
+        p.wait_for_selector("#signPage canvas")
+        click("apply")
+        done()
+        assert next(read(outputs["sent"])[0].widgets()).field_value=="Form 123"
+        click("backReader")
+        state=p.evaluate("JSON.parse(window.sent.findLast(s=>s.startsWith('return:')).slice(7))")
+        assert (state["id"],state["page"],state["marks"])==(2,1,[2]),state
+        print("Mode, bookmarks, preferences, Save As, signing input and tab return OK")
+        a,b=fitz.open(),fitz.open()
+        b.new_page().insert_text((60,180),"SCAN PAGE DATA",fontsize=35)
+        img=b[0].get_pixmap().tobytes()
+        a.new_page().insert_text((60,180),"DIGITAL PAGE DATA",fontsize=35)
+        a.new_page().insert_image(b[0].rect,stream=img)
+        incoming.update(name=b"mixed.pdf",pdf=a.tobytes())
+        click("open")
+        done()
+        tool("text")
+        p.select_option("#mixedLang","eng")
+        click("apply")
+        p.wait_for_selector("#mixedReview",timeout=45000)
+        click("apply")
+        done()
+        txt=outputs["txt"].decode("utf-8-sig")
+        assert "DIGITAL PAGE DATA" in txt and "SCAN PAGE DATA" in txt and txt.index("DIGITAL") < txt.index("SCAN"),txt
+        print("Mixed OCR order and content OK")
+        click("prefs")
+        click("embeddedImages")
+        done()
+        with zipfile.ZipFile(io.BytesIO(outputs["zip"])) as z:
+            assert len(z.namelist())==1 and z.testzip() is None
+        click("prefs")
+        click("inspectPages")
+        p.wait_for_selector("#summaryRows")
+        click("cancel")
+        click("prefs")
+        click("multiFind")
+        p.fill("#multiQuery","Squirrel")
+        choose("apply",[test_file("sample.pdf",sample(1)),test_file("mixed.pdf",a.tobytes())])
+        p.wait_for_selector("#summaryRows")
+        assert "sample.pdf" in p.inner_text("#summaryRows")
+        assert not errors,errors
+        print("Extract images, page analysis and multi-file search OK")
+        browser.close()
+        raise SystemExit(0)
     if os.getenv("TEST_LANGUAGES"):
         p.emulate_media(reduced_motion="reduce")
         pdf=test_file("locales.pdf",sample(2))
@@ -306,7 +402,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
             ("board",[pdf],"#board canvas"),
             ("ocr",[pdf],"#allOCR"),
         ]:
-            p.add_init_script('window.avanQuick="'+quick+'";')
+            p.add_init_script('window.squirrelQuick="'+quick+'";')
             p.reload()
             p.wait_for_selector("#apply")
             choose("apply",files)
@@ -353,12 +449,12 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     click("theme")
     layout("en", True)
     p.evaluate(
-        "localStorage.setItem('dark','0');localStorage.removeItem('avan.theme.v2')"
+        "localStorage.setItem('dark','0');localStorage.removeItem('squirrel.theme.v2')"
     )
     p.reload()
     layout("en", True)
     click("help")
-    assert "Squirrel PDF 0.8.1 Help" in p.inner_text("#heading")
+    assert "Squirrel PDF 0.9.0 Help" in p.inner_text("#heading")
     click("licenses")
     p.wait_for_selector("pre")
     assert "Apache" in p.inner_text("pre")
@@ -406,7 +502,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     assert p.locator("#tools button.launchTool:visible").count() == 19
     click("tool-replaceText")
     p.wait_for_selector("#replacement")
-    assert p.input_value("#replacement") == "Avan Reader 1"
+    assert p.input_value("#replacement") == "Squirrel Reader 1"
     p.fill("#replacement", "Updated")
     click("apply")
     done()
@@ -556,7 +652,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     done()
     raw_mask = outputs.pop("pdf")
     masked = read(raw_mask)
-    assert b"Avan Reader" not in raw_mask and len(masked) == 3
+    assert b"Squirrel Reader" not in raw_mask and len(masked) == 3
     assert all(not x.get_text() and len(x.get_images()) == 1 for x in masked)
     assert max(masked[0].get_pixmap().pixel(90, 85)) <= 5
     assert min(masked[1].get_pixmap().pixel(40, 85)) > 245
@@ -586,11 +682,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.check("#allOCR")
     click("apply")
     p.wait_for_selector("#result", timeout=45000)
-    assert p.input_value("#result").count("Avan Reader") == 3
+    assert p.input_value("#result").count("Squirrel Reader") == 3
     click("wordOCR")
     done()
     xml = zipfile.ZipFile(io.BytesIO(outputs.pop("docx"))).read("word/document.xml")
-    assert b'w:type="page"' in xml and xml.count(b"Avan Reader") == 3
+    assert b'w:type="page"' in xml and xml.count(b"Squirrel Reader") == 3
     tool("ocr")
     p.select_option("#lang", "eng")
     p.fill("#range", "1-3")
@@ -666,7 +762,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     tool("docx")
     click("apply")
     done()
-    assert b"Avan Reader" in zipfile.ZipFile(io.BytesIO(outputs["docx"])).read(
+    assert b"Squirrel Reader" in zipfile.ZipFile(io.BytesIO(outputs["docx"])).read(
         "word/document.xml"
     )
     p.locator('[data-mode="15"]').click()
@@ -702,7 +798,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.select_option("#lang", "eng")
     click("apply")
     p.wait_for_selector("#result", timeout=30000)
-    assert "Avan Reader" in p.input_value("#result")
+    assert "Squirrel Reader" in p.input_value("#result")
     click("cancel")
     p.evaluate("window.print=()=>{}")
     click("print")
@@ -710,7 +806,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     done()
     assert len(read(p.pdf())) == 3
     click("close")
-    choose("open", Path("Guide-FA.pdf").resolve())
+    choose("open", Path("tests/fixtures/persian-search.pdf").resolve())
     done()
     tool("ocr")
     p.select_option("#lang", "fas")

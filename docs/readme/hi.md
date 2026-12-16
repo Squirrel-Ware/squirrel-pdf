@@ -7,7 +7,7 @@
 **Windows के लिए मुफ़्त और ओपन-सोर्स PDF रीडर**
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+<img src="https://img.shields.io/badge/Version-0.9.0_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
 </p>
 
 <p align="center">
@@ -26,13 +26,36 @@
 
 ## 📥 डाउनलोड करें
 
-<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
 
-**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+**[0.9.0 Preview](../RELEASE-0.9.0.md) · Windows 10/11 x64**
 
-[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt)
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
 
 </div>
+
+
+## नई सुविधाएँ
+
+- एक विंडो में रीडर और एडिटर।
+- Ctrl+D से लगातार पढ़ना और टेक्स्ट चयन।
+- Ctrl+E से संपादन मोड।
+- स्कैन किए गए पृष्ठों के लिए चयनात्मक ऑफ़लाइन OCR।
+- स्वतंत्र बुकमार्क और पिन किए गए टैब।
+- नई सेटिंग्स और दस्तावेज़ प्रबंधन टूल।
+- Setup और Core पैकेज।
+
+## महत्वपूर्ण जानकारी
+
+Core संस्करण Windows प्रोफ़ाइल में सेटिंग्स रखता है।
+पुरानी सेटिंग्स और रिकवरी ड्राफ्ट स्वतः स्थानांतरित नहीं होते।
+यह हस्ताक्षर रहित पूर्वावलोकन है।
+महत्वपूर्ण दस्तावेज़ों की मूल प्रतियाँ सुरक्षित रखें।
+
+स्वचालित Windows और वर्कस्पेस परीक्षण सफल रहे हैं,
+लेकिन पूर्ण सुरक्षा या संगतता की गारंटी नहीं है।
+
+
 
 ---
 
@@ -101,7 +124,7 @@ Windows की Default apps सेटिंग में इसे डिफ़�
 
 ## 📚 दस्तावेज़
 
-- [0.8.1 रिलीज़ नोट्स](../releases/v0.8.1/hi.md)
+- [0.9.0 रिलीज़ नोट्स](../releases/v0.9.0/hi.md)
 - [तकनीकी दस्तावेज़ और बिल्ड गाइड — अंग्रेज़ी](../../README.md#building)
 - [गोपनीयता नीति](../PRIVACY.md)
 - [सुरक्षा नीति](../../SECURITY.md)

@@ -73,7 +73,7 @@ export function guide({root,t,icon,launch,browser}) {
   };
   large.onclick=()=>{
     const on=document.body.classList.toggle("readable");
-    localStorage.setItem("avan.largerText",on?"1":"0");
+    localStorage.setItem("squirrel.largerText",on?"1":"0");
     refresh();
   };
   refresh();

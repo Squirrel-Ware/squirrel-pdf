@@ -34,7 +34,7 @@ def main():
     if os.name != "nt" or not all(shutil.which(x) for x in ("signtool", "makensis")):
         parser.error("Use a Windows SDK developer prompt with SignTool and NSIS")
     target = root / "target/x86_64-pc-windows-msvc/release/squirrel-pdf.exe"
-    output = root.parent / "Squirrel-PDF-0.8.1-Setup-x64-signed.exe"
+    output = root.parent / "Squirrel-PDF-0.9.0-Setup-x64-signed.exe"
     if not target.is_file() or not (root.parent / "runtime" / "python.exe").is_file():
         raise SystemExit("Build Squirrel PDF and stage the Studio runtime first.")
     if output.exists():
@@ -71,7 +71,7 @@ def main():
         )
         candidate = Path(temp) / output.name
         script = script.replace(
-            'OutFile "../../Squirrel-PDF-0.8.1-Setup-x64.exe"',
+            'OutFile "../../Squirrel-PDF-0.9.0-Setup-x64.exe"',
             'OutFile "' + candidate.relative_to(folder).as_posix() + '"',
         )
         if signed.relative_to(folder).as_posix() not in script or output.name not in script:

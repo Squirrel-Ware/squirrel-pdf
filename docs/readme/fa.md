@@ -7,7 +7,7 @@
 **نرم‌افزار رایگان و متن‌باز PDF برای ویندوز**
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+<img src="https://img.shields.io/badge/Version-0.9.0_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
 </p>
 
 <p align="center">
@@ -26,13 +26,36 @@
 
 ## 📥 دانلود برنامه
 
-<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
 
-**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+**[0.9.0 Preview](../RELEASE-0.9.0.md) · Windows 10/11 x64**
 
-[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt)
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
 
 </div>
+
+
+## امکانات جدید
+
+- ادغام مطالعه و ویرایش در یک پنجره.
+- مطالعه پیوسته و انتخاب متن با Ctrl+D.
+- ورود به ویرایشگر با Ctrl+E.
+- OCR انتخابی صفحات اسکن‌شده.
+- ذخیره مستقل نشانک‌ها و سنجاق کردن تب‌ها.
+- تنظیمات جدید و ابزارهای مدیریت اسناد.
+- انتشار در دو بسته Setup و Core.
+
+## نکات مهم
+
+نسخه Core تنظیمات را در پروفایل ویندوز ذخیره می‌کند.
+انتقال خودکار تنظیمات و پیش‌نویس‌های نسخه‌های قدیمی انجام نمی‌شود.
+نسخه پیش‌نمایش بدون امضای ناشر است.
+اصل اسناد مهم را نگه دارید.
+
+آزمون‌های خودکار ویندوز و محیط کاری موفق بوده‌اند،
+اما امنیت و سازگاری کامل تضمین نمی‌شود.
+
+
 
 ---
 
@@ -103,7 +126,7 @@
 
 ## 📚 مستندات
 
-- [توضیحات نسخه 0.8.1](../releases/v0.8.1/fa.md)
+- [توضیحات نسخه 0.9.0](../releases/v0.9.0/fa.md)
 - [راهنمای فارسی](../../Guide-FA.pdf)
 - [راهنمای فارسی متنی](../../README-FA.txt)
 - [مستندات فنی و ساخت برنامه ـ انگلیسی](../../README.md#building)

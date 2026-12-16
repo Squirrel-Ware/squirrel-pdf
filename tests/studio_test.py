@@ -29,7 +29,7 @@ def call(op, *parts, fail=False, **params):
 if __name__ == "__main__":
     data = sample(3)
     objs = json.loads(call("objects", data, page=1))
-    assert objs[0]["text"] == "Avan Reader 1"
+    assert objs[0]["text"] == "Squirrel Reader 1"
     edit = read(
         call(
             "replaceText", data, page=1, index=0, font="Serif", size=22, text="Revised"
@@ -87,7 +87,7 @@ if __name__ == "__main__":
         z = zipfile.ZipFile(io.BytesIO(office))
         assert file in z.namelist() and z.testzip() is None
         if k == "xlsx":
-            assert b"Avan Reader" in z.read("xl/sharedStrings.xml")
+            assert b"Squirrel Reader" in z.read("xl/sharedStrings.xml")
     assert len(read(call("importDocx", office))) > 0
     from docx import Document
 

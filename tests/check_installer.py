@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import zlib
 
-setup = Path("../Squirrel-PDF-0.8.1-Setup-x64.exe")
+setup = Path("../Squirrel-PDF-0.9.0-Setup-x64.exe")
 exe = setup.read_bytes()
 assert exe[:2] == b"MZ" and b"asInvoker" in exe
 assert zlib.crc32(exe[512:-4]) == int.from_bytes(exe[-4:], "little")
@@ -53,7 +53,7 @@ for key in [
     "Iniciar Squirrel PDF",
     "تشغيل Squirrel PDF",
 
-    "0.8.1",
+    "0.9.0",
 ]:
     assert key.encode("utf-16le") in header, key
 assert "UserChoice".encode("utf-16le") not in header

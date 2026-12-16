@@ -7,7 +7,7 @@
 **قارئ ومحرر PDF مجاني ومفتوح المصدر لنظام Windows**
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+<img src="https://img.shields.io/badge/Version-0.9.0_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
 </p>
 
 <p align="center">
@@ -26,13 +26,36 @@
 
 ## 📥 تنزيل البرنامج
 
-<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
 
-**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+**[0.9.0 Preview](../RELEASE-0.9.0.md) · Windows 10/11 x64**
 
-[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt)
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
 
 </div>
+
+
+## الميزات الجديدة
+
+- دمج القارئ والمحرر في نافذة واحدة.
+- القراءة المستمرة وتحديد النص باستخدام Ctrl+D.
+- الانتقال إلى التحرير باستخدام Ctrl+E.
+- التعرف الضوئي الانتقائي للصفحات الممسوحة.
+- حفظ الإشارات المرجعية بشكل مستقل وتثبيت التبويبات.
+- إعدادات وأدوات جديدة لإدارة المستندات.
+- حزمتان: Setup وCore.
+
+## ملاحظات مهمة
+
+تحفظ نسخة Core الإعدادات في ملف مستخدم Windows.
+لا يتم نقل الإعدادات ومسودات الاسترداد القديمة تلقائياً.
+هذه نسخة معاينة غير موقعة.
+احتفظ بالنسخ الأصلية من المستندات المهمة.
+
+نجحت اختبارات Windows ومساحة العمل الآلية،
+لكن لا يوجد ضمان للأمان أو التوافق الكامل.
+
+
 
 ---
 
@@ -103,7 +126,7 @@
 
 ## 📚 الوثائق
 
-- [ملاحظات الإصدار 0.8.1](../releases/v0.8.1/ar.md)
+- [ملاحظات الإصدار 0.9.0](../releases/v0.9.0/ar.md)
 - [الوثائق التقنية ودليل البناء — الإنجليزية](../../README.md#building)
 - [سياسة الخصوصية](../PRIVACY.md)
 - [سياسة الأمان](../../SECURITY.md)

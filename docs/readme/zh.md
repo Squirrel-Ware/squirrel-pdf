@@ -7,7 +7,7 @@
 **免费开源 Windows PDF 阅读和编辑工具**
 
 <p align="center">
-<img src="https://img.shields.io/badge/Version-0.8.1_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
+<img src="https://img.shields.io/badge/Version-0.9.0_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
 </p>
 
 <p align="center">
@@ -26,13 +26,35 @@
 
 ## 📥 下载软件
 
-<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/Squirrel-PDF-0.8.1-Setup-x64.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
 
-**0.8.1 Preview · 40.66 MiB · Windows 10/11 x64**
+**[0.9.0 Preview](../RELEASE-0.9.0.md) · Windows 10/11 x64**
 
-[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v0.8.1/SHA256SUMS.txt)
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
 
 </div>
+
+
+## 新功能
+
+- 在同一窗口中集成阅读器和编辑器。
+- Ctrl+D：连续阅读和文本选择。
+- Ctrl+E：切换编辑模式。
+- 对扫描页面进行选择性离线 OCR。
+- 独立保存书签，支持固定标签页。
+- 新设置和文档管理工具。
+- 提供 Setup 和 Core 两种版本。
+
+## 注意事项
+
+Core 版本将设置保存在 Windows 用户配置文件中。
+旧版设置和恢复草稿不会自动迁移。
+本预览版未签名，请保留重要文档的原件。
+
+Windows 自动化测试和工作区测试已通过，
+但不保证完全安全或兼容。
+
+
 
 ---
 
@@ -101,7 +123,7 @@
 
 ## 📚 文档
 
-- [0.8.1 发行说明](../releases/v0.8.1/zh.md)
+- [0.9.0 发行说明](../releases/v0.9.0/zh.md)
 - [技术文档与构建指南（英语）](../../README.md#building)
 - [隐私政策](../PRIVACY.md)
 - [安全政策](../../SECURITY.md)

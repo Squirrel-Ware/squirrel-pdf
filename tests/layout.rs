@@ -1,6 +1,6 @@
 // Exercise the same native layout code without requiring GDI in the test runner.
-use avan::session::Session;
 use serde_json::{json, Value};
+use squirrel_pdf::session::Session;
 use std::{cell::RefCell, collections::HashMap, path::PathBuf};
 #[path = "../src/reader/art.rs"]
 mod art;
@@ -30,7 +30,7 @@ struct App {
 }
 impl App {
     fn t<'a>(&self, en: &'a str, fa: &'a str) -> &'a str {
-        avan::locale::get(self.state.lang(), en, fa)
+        squirrel_pdf::locale::get(self.state.lang(), en, fa)
     }
     fn count(&self) -> u32 {
         125
@@ -128,7 +128,7 @@ fn artwork_decodes() {
 }
 #[test]
 fn hit_targets_and_layout() {
-    let folder = std::env::var("AVAN_LAYOUT").ok();
+    let folder = std::env::var("SQUIRREL_LAYOUT").ok();
     for (w, h) in [
         (860, 570),
         (912, 620),
@@ -140,7 +140,7 @@ fn hit_targets_and_layout() {
         (1580, 910),
         (1920, 1080),
     ] {
-        for (code, _) in avan::locale::LANGUAGES {
+        for (code, _) in squirrel_pdf::locale::LANGUAGES {
             let fa = code == "fa";
             for theme in 0..=2 {
                 for mode in 0..=5 {

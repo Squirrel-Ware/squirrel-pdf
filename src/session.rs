@@ -50,8 +50,16 @@ pub struct Session {
     pub fa: bool,
     pub language: String,
     pub split: bool,
+    pub independent: bool,
     pub compact: bool,
     pub night: bool,
+    pub pinned: Vec<PathBuf>,
+    pub restore: bool,
+    pub separate: bool,
+    pub always_home: bool,
+    pub continuous: bool,
+    pub last_tabs: Vec<Tab>,
+    pub last_active: usize,
 }
 impl Session {
     pub fn lang(&self) -> &'static str {
@@ -122,6 +130,12 @@ impl Session {
             self.active = self.active.saturating_sub(1)
         }
     }
+    pub fn sort_pinned(&mut self) {
+        if let Some(active) = self.tabs.get(self.active).map(|t| t.path.clone()) {
+            self.tabs.sort_by_key(|t| !self.pinned.contains(&t.path));
+            self.active = self.tabs.iter().position(|t| t.path == active).unwrap_or(0);
+        }
+    }
     pub fn reorder(&mut self, from: usize, to: usize) {
         if from >= self.tabs.len() || to >= self.tabs.len() {
             return;
@@ -129,6 +143,7 @@ impl Session {
         let t = self.tabs.remove(from);
         self.tabs.insert(to, t);
         self.active = to;
+        self.sort_pinned();
     }
 }
 pub fn raster(width: f64, height: f64, requested: f64) -> (u32, u32) {
@@ -237,4 +252,17 @@ fn upgrade_existing_profiles() {
     assert_eq!((saved.tabs[0].page, saved.tabs[0].turns), (8, 1));
     let defaults = Session::load(&dir.path().join("new.json"));
     assert!(!defaults.fa && defaults.theme == 0);
+}
+
+#[test]
+fn pin_preserves_selection() {
+    let mut s = Session::default();
+    s.open("one.pdf".into());
+    s.open("two.pdf".into());
+    s.pinned.push("two.pdf".into());
+    s.sort_pinned();
+    assert_eq!(s.active, 0);
+    s.reorder(1, 0);
+    assert_eq!(s.active, 1);
+    assert_eq!(s.tabs[0].name(), "two.pdf");
 }

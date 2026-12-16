@@ -3,7 +3,7 @@ let dbPromise;
 function db() {
   if (!dbPromise)
     dbPromise = new Promise((resolve, reject) => {
-      const op = indexedDB.open("AvanRecovery", 1);
+      const op = indexedDB.open("SquirrelRecovery", 1);
       op.onupgradeneeded = () =>
         op.result.createObjectStore("drafts", { keyPath: "key" });
       op.onsuccess = () => resolve(op.result);

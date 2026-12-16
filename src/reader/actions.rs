@@ -6,6 +6,7 @@ pub(super) enum Act {
     Quick(&'static str),
     Open,
     Editor,
+    Read,
     Lang,
     Theme,
     Select(usize),

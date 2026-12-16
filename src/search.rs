@@ -28,6 +28,62 @@ fn fold(s: &str) -> String {
     out
 }
 
+fn is_rtl(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0600}'..='\u{06ff}'
+            | '\u{0750}'..='\u{077f}'
+            | '\u{0870}'..='\u{089f}'
+            | '\u{08a0}'..='\u{08ff}'
+    ) && c.is_alphabetic()
+}
+
+fn visual_order(query: &str) -> String {
+    let words: Vec<&str> = query.split_whitespace().collect();
+    let mut result = Vec::new();
+    let mut i = words.len();
+
+    while i > 0 {
+        i -= 1;
+        let word = words[i];
+
+        if word.chars().any(is_rtl) {
+            let mut runs: Vec<(bool, String)> = Vec::new();
+
+            for c in word.chars() {
+                let rtl = is_rtl(c);
+                if let Some((kind, run)) = runs.last_mut() {
+                    if *kind == rtl {
+                        run.push(c);
+                        continue;
+                    }
+                }
+                runs.push((rtl, c.to_string()));
+            }
+
+            let mut reversed = String::new();
+
+            for (rtl, run) in runs.into_iter().rev() {
+                if rtl {
+                    reversed.extend(run.chars().rev());
+                } else {
+                    reversed.push_str(&run);
+                }
+            }
+
+            result.push(reversed);
+        } else {
+            let end = i + 1;
+            while i > 0 && !words[i - 1].chars().any(is_rtl) {
+                i -= 1;
+            }
+            result.extend(words[i..end].iter().map(|w| (*w).to_owned()));
+        }
+    }
+
+    result.join(" ")
+}
+
 #[derive(Default, Debug)]
 pub struct Matches {
     pub pages: Vec<u32>,
@@ -40,22 +96,9 @@ pub fn find(path: &Path, text: &str, cancelled: impl Fn() -> bool) -> Result<Mat
     if query.is_empty() || path.metadata()?.len() > 96 * 1024 * 1024 {
         return Err("Use editor".into());
     }
-    // Some PDF producers store shaped Arabic glyphs in visual order.
-    // Test a second ordering only on pages with presentation forms.
-    let visual = query
-        .chars()
-        .any(|c| matches!(c, '\u{600}'..='\u{6ff}'))
-        .then(|| {
-            let mut words = Vec::new();
-            for word in query.split_whitespace().rev() {
-                if word.chars().any(|c| matches!(c, '\u{600}'..='\u{6ff}')) {
-                    words.push(word.chars().rev().collect::<String>())
-                } else {
-                    words.push(word.to_owned())
-                }
-            }
-            words.join(" ")
-        });
+    // PDF text may use logical or visual RTL order,
+    // with either shaped glyphs or ordinary Unicode.
+    let visual = query.chars().any(is_rtl).then(|| visual_order(&query));
     let doc = lopdf::Document::load(path)?;
     if doc.is_encrypted() || doc.encryption_state.is_some() {
         return Err("Encrypted".into());
@@ -77,13 +120,9 @@ pub fn find(path: &Path, text: &str, cancelled: impl Fn() -> bool) -> Result<Mat
                 matches.partial = true
             }
         }
-        let shaped = visual.is_some()
-            && line
-                .chars()
-                .any(|c| matches!(c,'\u{fb50}'..='\u{fdff}'|'\u{fe70}'..='\u{fefc}'));
         let line = fold(&line);
         matches.has_text |= !line.is_empty();
-        if line.contains(&query) || (shaped && visual.as_ref().is_some_and(|q| line.contains(q))) {
+        if line.contains(&query) || visual.as_ref().is_some_and(|q| line.contains(q)) {
             matches.pages.push(p);
         }
     }
@@ -101,7 +140,7 @@ mod tests {
     }
     #[test]
     fn search_persian_guide() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("Guide-FA.pdf");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/persian-search.pdf");
         assert!(find(&path, "صفحه", || false).unwrap().pages.contains(&1));
     }
     #[test]

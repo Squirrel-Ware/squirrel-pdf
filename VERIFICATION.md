@@ -1,18 +1,24 @@
-# Squirrel PDF 0.8.1 verification
+# 0.9.0 Preview verification
 
-The Windows x64 GUI executable was cross-compiled using Rust 1.91.1, the MSVC Rust target and a statically linked C runtime. The product and company resources identify Squirrel PDF and Squirrel-Ware. This is an unsigned preview.
+Base commit 6a107ea261012a6a4bb44e8e251b35f4eb588a00. Prepared on Linux for Windows x64 with Rust 1.91.1 and the MSVC target. This is a cross-build. The installed Windows application has not been exercised in this environment.
 
-## Verified for this revision
+## Checks that passed
 
-- Twelve Rust unit tests and two native layout/artwork integration tests passed on Linux. The Persian guide retained selectable text and the search test found its target on the first page.
-- PDF round trips passed for rotation, order, merge, metadata, protection, split, Word XML, compression, watermark, numbering and image ZIP. Optional Studio integrations covered objects, fields, repair, document conversions and signature inspection using an ephemeral PDF test certificate.
-- The editor opened in dark mode with English defaults in Chromium. All nine languages opened Help, and the localized command, OCR options and layout tests passed. Browser-mode integration exercised the loopback session and local worker.
-- The x64 reader passed PE header, import and metadata checks. All 384 editor assets were embedded. The notices matched their compressed copy and the three included source archives passed SHA-256 checks.
+- Rust formatting, Windows-target Clippy with warnings denied, 14 unit tests and two native drawing/layout tests. SQLite state survives clearing recent items and restarting. Pinned ordering retains the active tab.
+- Round trips checked by PyMuPDF, with page manipulation, text and Word export, rotation, ZIP, metadata, password protection and malformed input tests.
+- Headless Chromium with a simulated desktop transport and real Rust transform engine. Opening at page 2 passed the bookmark through the workspace. Filling a form, saving it and inspecting the input of the signing operation confirmed the new value. A separate Studio test used a temporary self-signed certificate, checked integrity and detected mutation.
+- A selectable first page and an image-only second page were exported in order with their respective text. A synthetic 101-page searchable export retained 101 pages, with text checked on pages 1, 100 and 101. English and Persian printed samples were exercised. These are functional checks. No handwriting accuracy or general performance score is claimed.
+- Image extraction, page preview analysis, multi-file search, browser fallback, the existing editor suite, nine language selections, home launches, help and 24 English/Persian toolbar layouts.
+- Windows x64 GUI headers and imports, version, 385 embedded assets, compressed notices, setup CRC, nine installer languages, default association registration and uninstall manifest. 2,794 payload files matched staged bytes. The portable ZIP passed CRC checks. Its executable matches Core.
 
-- NSIS 3.11 produced a 42,227,783-byte installer. Its CRC, nine setup languages, uninstall header, registration strings and default-app settings link passed static checks. 7-Zip extracted 2,794 expected payload files that matched the staged input byte for byte.
+## Reproduce the document tests
 
-## Windows release checks
+Install Rust 1.91.1, Python 3.12, libsqlite3-dev, a C toolchain and Chromium prerequisites. From a clean Linux checkout, run the workspace job in .github/workflows/ci.yml. Extra modes TEST_DESK, TEST_GUIDE and TEST_LONG_OCR each accept 1 with tests/ui.py.
 
-The manually triggered Windows checks workflow stages Studio, builds the installer, installs it on a fresh runner, tests the installed application, checks its registration and removes it. Native Windows installation, upgrades from Avan, choosing the PDF default interactively, screen rendering and end-user signing verification still need a Windows run. The public signing workflow requires an issuer-backed certificate and publisher approval.
+## Required before a stable Windows release
 
-The historical Avan report applies to version 0.8.0 only. See [the archived test record](docs/VERIFICATION-0.8.0.md).
+1. Run Windows checks manually in Actions on the candidate commit. Check the installation, registration and removal results. The local build has no GitHub provenance or publisher signature.
+2. In clean Windows 10 and 11 x64 test accounts, use 100%, 125%, 150% and 200% scaling. Resize while editing. Test a cross-monitor move, keyboard focus, Ctrl+E, Ctrl+D, returning to tabs, close with unsaved work, double-click from Explorer, separate windows, browser fallback and default apps.
+3. Try a protected form, signed PDF, mixed-language scans, a rotated page and a large book. Compare print preview at 1 and 100 pages, test cancellation and check no source file changes.
+4. With default startup settings and all Squirrel windows closed, run scripts/Measure-Reader.ps1 -Application .\SquirrelPDF.exe -Document .\sample.pdf for a non-sensitive, unencrypted sample. Report window creation time separately from first-page paint. Private memory is sampled at six seconds and covers observable descendants. Record OS, DPI and PDF size. Repeat on the prior build with a fresh output name.
+5. Verify code signing, test the final signed assets and regenerate checksums after signing. Review the inventory against notices. The inventory includes packages resolved in Cargo.lock, including build and target-specific dependencies, the locked Python runtime and packages, selected JS packages and UI/Studio file hashes. It does not claim a complete transitive list for every binary.
