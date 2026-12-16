@@ -806,7 +806,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     done()
     assert len(read(p.pdf())) == 3
     click("close")
-    choose("open", Path("Guide-FA.pdf").resolve())
+    choose("open", Path("tests/fixtures/persian-search.pdf").resolve())
     done()
     tool("ocr")
     p.select_option("#lang", "fas")

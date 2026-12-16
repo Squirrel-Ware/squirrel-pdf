@@ -101,7 +101,7 @@ mod tests {
     }
     #[test]
     fn search_persian_guide() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("Guide-FA.pdf");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/persian-search.pdf");
         assert!(find(&path, "صفحه", || false).unwrap().pages.contains(&1));
     }
     #[test]
