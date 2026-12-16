@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      attest:
+        description: Issue GitHub build attestations for checked artifacts on main
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -65,15 +70,16 @@ jobs:
           }
       - name: Install, check PDF registration, exercise Studio and uninstall
         if: github.event_name == 'workflow_dispatch'
-        run: ./scripts/Test-Install.ps1 -Installer ../Squirrel-PDF-0.8.1-Setup-x64.exe
+        run: ./scripts/Test-Install.ps1 -Installer ../Squirrel-PDF-0.9.0-Setup-x64.exe
       - name: Prepare release files
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist | Out-Null
-          $file = Copy-Item ../Squirrel-PDF-0.8.1-Setup-x64.exe dist -PassThru
-          $digest = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $($file.Name)" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          Copy-Item ../Squirrel-PDF-0.9.0-Setup-x64.exe dist
+          python scripts/package.py dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git rev-parse HEAD | Set-Content dist/COMMIT.txt -Encoding ascii
       - name: Downloadable test build
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -81,3 +87,51 @@ jobs:
           name: Squirrel-PDF-Windows-x64
           path: dist/
           if-no-files-found: error
+
+  workspace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install 1.91.1 --profile minimal
+          cargo +1.91.1 test --locked
+          cargo +1.91.1 build --locked
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r tests/requirements-linux.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Check documents, bookmarks, forms, OCR, languages and layout
+        run: |
+          source .venv/bin/activate
+          python tests/roundtrip.py
+          python tests/studio_test.py
+          python tests/browser_test.py
+          TEST_UNIFIED=1 python tests/ui.py
+          TEST_LANGUAGES=1 python tests/ui.py
+          TEST_BARS=1 python tests/ui.py
+          python tests/ui.py
+      - name: Check a 101-page OCR export
+        if: github.event_name == 'workflow_dispatch'
+        run: TEST_LONG_OCR=1 .venv/bin/python tests/ui.py
+
+  provenance:
+    if: github.event_name == 'workflow_dispatch' && inputs.attest && github.ref == 'refs/heads/main'
+    needs: [windows, workspace]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: Squirrel-PDF-Windows-x64
+          path: dist
+      - run: cd dist && sha256sum --check SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: 'dist/Squirrel-PDF-*'

@@ -325,3 +325,24 @@ html:not(:lang(en)):not(:lang(fa)) #studioShelf h3 {overflow-wrap:anywhere}
   .reading header #language i {display:block}
   #tools .launchTool strong {overflow-wrap:anywhere}
 }
+
+/* The document surface and printing stay independent of workspace colours. */
+body.embedded header .brand,body.selection #modes,body.selection #undo,body.selection #redo {display:none}
+body.embedded header {overflow-x:auto;scrollbar-width:thin;gap:5px}
+body.embedded header button {flex-shrink:0;white-space:nowrap}
+body.embedded #backReader {background:var(--tint);color:var(--accent)}
+body.embedded #switchMode {color:var(--accent);background:var(--tint)}
+body.embedded footer {overflow-x:auto;white-space:nowrap}
+body.sepia #viewer .canvasWrapper {filter:sepia(.36)}
+body.compact #bar button,body.compact header button {min-height:30px;padding:4px 6px}
+body.teal {--accent:#006f65;--tint:#d3f3ee}
+body.dark.teal {--accent:#71edd0;--tint:#123d40}
+#optionsGrid {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#optionsGrid button {height:auto;white-space:normal;flex-direction:column;text-align:start;align-items:flex-start;padding:10px;background:var(--tint)}
+#optionsGrid small {font-weight:400;color:var(--muted);font-size:12px}
+#optionsGrid label {display:flex;gap:8px;align-items:center}
+#optionsGrid input {width:17px;height:17px;accent-color:var(--accent)}
+#signPage canvas {max-width:100%;max-height:30vh;display:block;margin:8px auto}
+#signDoc,#summaryRows {overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:980px){body.embedded.reading header #langLabel,body.embedded.reading header #filename{display:none}
+body.embedded header button {padding-inline:5px}}

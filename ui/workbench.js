@@ -6,8 +6,8 @@ export async function workspace(id, app) {
   return flatten(app, id === "mask");
 }
 const sequence = (n) => Array.from({ length: n }, (_, i) => i + 1);
-const bytesOf = async (c, kind = "image/png") => {
-  const blob = await new Promise((r) => c.toBlob(r, kind, 0.95));
+const bytesOf = async (c, kind = "image/png", quality=0.95) => {
+  const blob = await new Promise((r) => c.toBlob(r, kind, quality));
   if (!blob) throw Error("Image encoding failed");
   return blob.arrayBuffer();
 };
@@ -474,7 +474,7 @@ async function flatten(
           "کمی فراتر از ناحیهٔ موردنظر بکشید. ناحیه پیش از تبدیل به JPEG سیاه می‌شود. برای حذف محرمانهٔ تأییدشده طراحی نشده است.",
         ) +
         "</small>"
-      : "") +
+      : '<label>'+t("Compression","فشرده‌سازی")+'<select id="imageQuality"><option value="high">'+t("High quality","کیفیت بالا")+'</option><option value="balanced">'+t("Balanced","متعادل")+'</option><option value="small">'+t("Small size","حجم کم")+'</option></select></label>') +
       "<small>" +
       warning +
       '</small><label class="inlineCheck"><input id="confirmImage" type="checkbox">' +
@@ -628,6 +628,7 @@ async function flatten(
     load();
   }
   update();
+  const profile = $("imageQuality");
   const ok = await answer;
   alive = false;
   if (preview) preview.width = 0;
@@ -646,10 +647,11 @@ async function flatten(
           num(i) +
           " / " +
           num(doc.numPages);
-        const c = await render(i, 2.25, doc, 0);
+        const [scale,quality]=({balanced:[1.75,0.82],small:[1.25,0.68]})[profile?.value] || [2.25,0.95];
+        const c = await render(i, scale, doc, 0);
         try {
           paint(c, i);
-          const jpeg = await bytesOf(c, "image/jpeg");
+          const jpeg = await bytesOf(c, "image/jpeg",quality);
           size += jpeg.byteLength;
           if (size > 268435456)
             throw Error(

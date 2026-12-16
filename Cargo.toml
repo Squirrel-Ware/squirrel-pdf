@@ -2,14 +2,14 @@
 name = "squirrel-pdf"
 authors = ["Squirrel-Ware contributors"]
 repository = "https://github.com/Squirrel-Ware/squirrel-pdf"
-version = "0.8.1"
+version = "0.9.0"
 edition = "2021"
 license = "MIT"
 description = "Windows PDF reader with a Rust core, local OCR and document tools"
 publish = false
 rust-version = "1.91"
 [lib]
-name = "avan"
+name = "squirrel_pdf"
 
 [dependencies]
 lopdf = { version = "=0.48.0", default-features = false }

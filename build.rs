@@ -12,14 +12,14 @@ fn main() {
     }
     #[cfg(not(windows))]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        if let Ok(path) = std::env::var("AVAN_RESOURCE") {
+        if let Ok(path) = std::env::var("SQUIRREL_RESOURCE") {
             println!("cargo:rerun-if-changed=ui");
             println!("cargo:rerun-if-changed={path}");
             println!("cargo:rustc-link-arg={path}");
             return;
         }
         let out = std::env::var("OUT_DIR").unwrap();
-        let res = format!("{out}/avan.o");
+        let res = format!("{out}/squirrel.o");
 
         assert!(std::process::Command::new("x86_64-w64-mingw32-windres")
             .args(["--preprocessor=cpp", "-i", "squirrel.rc", "-o", &res])

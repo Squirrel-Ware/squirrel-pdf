@@ -18,6 +18,8 @@
       Squirrel PDF را دوباره باز کنید.
     </div>
     <header>
+      <button id="backReader" hidden class="sub" data-icon="book-open" title="Ctrl+E">Reader</button>
+      <button id="prefs" hidden title="Settings" data-icon="settings"></button>
       <div class="brand">
         <img src="logo.svg" width="36" alt="" /> Squirrel <span>PDF</span>
       </div>
@@ -198,7 +200,7 @@
       <button id="mark" data-icon="bookmark-plus">نشانک</button
       ><span id="status"></span>
       <div class="grow"></div>
-      <button id="night" data-icon="moon">حالت مطالعهٔ شب</button
+      <button id="switchMode" hidden></button><button id="night" data-icon="moon">حالت مطالعهٔ شب</button
       ><button id="info" data-icon="info">مشخصات سند</button>
     </footer>
     <dialog id="modal" aria-labelledby="heading">
@@ -212,7 +214,7 @@
       <div>
         <div class="spinner"></div>
         <span id="progress" role="status"></span
-        ><button hidden id="abortJob"></button>
+        ><button hidden id="pauseJob"></button><button hidden id="abortJob"></button>
       </div>
     </div>
     <div id="toast" role="status" hidden></div>

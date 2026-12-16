@@ -44,7 +44,7 @@ side='''<svg xmlns="http://www.w3.org/2000/svg" width="328" height="628" viewBox
 <rect width="164" height="314" fill="url(#dusk)"/>
 <g transform="translate(55 47) scale(.211)">'''+Path("ui/logo.svg").read_text()+'''</g>
 <text fill="#ffffff" x="82" y="131" font-family="DejaVu Sans" font-size="17" text-anchor="middle" font-weight="bold">Squirrel PDF</text>
-<text fill="#b3c9ff" x="82" y="151" font-family="DejaVu Sans" font-size="8" text-anchor="middle">0.8.1    /    x64</text>
+<text fill="#b3c9ff" x="82" y="151" font-family="DejaVu Sans" font-size="8" text-anchor="middle">0.9.0    /    x64</text>
 <g transform="translate(-225 182) scale(.245)">'''+Path("ui/harbor.svg").read_text()+'''</g>
 <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#172451"/><stop offset="1" stop-color="#172451" stop-opacity="0"/></linearGradient></defs><rect y="181" width="164" height="54" fill="url(#fade)"/></svg>'''
 Path("installer/side.svg").write_text(side)

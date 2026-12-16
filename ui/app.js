@@ -34,15 +34,22 @@ function icon(node, key) {
   }
 }
 const inBrowser = document.body.dataset.browser === "1";
+const cfg = window.squirrel?.embedded ? window.squirrel : null;
+let activeId = 0, lastSave, stale = false;
+if (cfg) {
+  Object.assign(window, {squirrelPage: cfg.page, squirrelPrint: cfg.print, squirrelTools: cfg.tools, squirrelQuick: cfg.quick});
+  localStorage.setItem("squirrel.theme.v2", cfg.light ? "0" : "1");
+  document.body.classList.add("embedded");
+}
 if (inBrowser) {
   $("recovery").hidden=true;
-  if (!localStorage.getItem("avan.theme.v2"))
+  if (!localStorage.getItem("squirrel.theme.v2"))
     localStorage.setItem(
-      "avan.theme.v2",
+      "squirrel.theme.v2",
       location.hash.endsWith("light") ? "0" : "1",
     );
   localize(
-    localStorage.getItem("avan.language") ||
+    localStorage.getItem("squirrel.language") ||
       location.hash.slice(1).split("-")[0],
   );
   setInterval(
@@ -58,7 +65,7 @@ if (inBrowser) {
       e.returnValue = "";
     }
   });
-} else localize(language());
+} else localize(cfg?.lang || language());
 all("[data-icon]").forEach((n) => icon(n, n.dataset.icon));
 const action = (id, fn) => ($(id).onclick = () => guard(fn));
 let toastTimer;
@@ -132,14 +139,16 @@ async function request(path, data) {
   const r = await fetch("./api/" + path, {
     method: "POST",
     headers: {
-      "X-Avan": "1",
+      "X-Squirrel": "1",
       "X-Squirrel-PDF-Lang": language(),
       "Content-Type": "application/octet-stream",
     },
     body: data,
   });
   if (!r.ok) throw Error(msg(await r.text()) || msg("عملیات انجام نشد"));
-  return new Uint8Array(await r.arrayBuffer());
+  const out = new Uint8Array(await r.arrayBuffer());
+  out.documentId = Number(r.headers.get("X-Document")) || 0;
+  return out;
 }
 async function process(op, parts, params = {}, endpoint = "process") {
   const sizes = parts.map((p) => p.byteLength);
@@ -151,6 +160,7 @@ async function process(op, parts, params = {}, endpoint = "process") {
   return request(endpoint, await new Blob([len, h, ...parts]).arrayBuffer());
 }
 async function save(data, ext = "pdf") {
+  lastSave = null;
   if (inBrowser) {
     if (window.showSaveFilePicker) {
       try {
@@ -164,6 +174,7 @@ async function save(data, ext = "pdf") {
         const stream = await handle.createWritable();
         await stream.write(data);
         await stream.close();
+        lastSave = [0,handle.name];
         return true;
       } catch (e) {
         if (e.name === "AbortError") return false;
@@ -183,7 +194,10 @@ async function save(data, ext = "pdf") {
     );
     return false;
   }
-  const ok = (await request("save/" + ext, data))[0] === 1;
+  const reply = await request("save/" + ext, data);
+  const ok = reply[0] === 1;
+  if (ok && ext === "pdf" && reply.length > 1)
+    lastSave = JSON.parse(dec.decode(reply.subarray(1)));
   if (ok) notify(msg("فایل جدید ذخیره شد"));
   return ok;
 }
@@ -296,10 +310,16 @@ function shutdown() {
   for (const id of ["thumbs", "toc", "marks"]) $(id).replaceChildren();
 }
 async function pick(actionAfter) {
+  if (cfg) {
+    const data = await request("pick", new Uint8Array([0]));
+    const sep = data.indexOf(0);
+    if (sep > 0) await open(new File([data.subarray(sep+1)], dec.decode(data.subarray(0,sep)), {type:"application/pdf"}), actionAfter, data.documentId);
+    return;
+  }
   const [f] = await files(".pdf");
   if (f) await open(f, actionAfter);
 }
-async function open(file, actionAfter) {
+async function open(file, actionAfter, id = 0, state = null) {
   if (file.size > 268435456)
     throw Error(msg("حداکثر حجم ورودی ۲۵۶ مگابایت است"));
   if (!(await canLeave())) return;
@@ -346,12 +366,14 @@ async function open(file, actionAfter) {
     }
     shutdown();
     currentTask = task;
+    activeId = id;
+    stale = false;
     doc = incoming;
     fileSize = file.size;
     edited = false;
-    key = "avan-" + doc.fingerprints[0];
+    key = "squirrel-" + doc.fingerprints[0];
     const saved = JSON.parse(localStorage.getItem(key) || "{}");
-    marks = saved.marks || [];
+    marks = state?.marks ?? saved.marks ?? [];
     permissions = await doc.getPermissions();
     doc.annotationStorage.onSetModified = () => {
       edited = true;
@@ -369,7 +391,7 @@ async function open(file, actionAfter) {
     viewer.setDocument(doc);
     await ready;
     viewer.currentScaleValue = "auto";
-    viewer.currentPageNumber = Math.min(saved.page || 1, doc.numPages);
+    viewer.currentPageNumber = Math.min(state?.page || saved.page || 1, doc.numPages);
     showMode(0);
     showTab("thumbs");
     thumbnails();
@@ -382,6 +404,7 @@ async function open(file, actionAfter) {
 action("open", () => pick());
 action("browse", () => pick());
 action("close", async () => {
+  if (cfg) return leave();
   if (await canLeave()) shutdown();
 });
 window.ondragover = (e) => {
@@ -399,7 +422,13 @@ window.ondrop = (e) => {
   const f = e.dataTransfer.files[0];
   if (f) guard(() => open(f));
 };
+let lastPosition="";
 function remember() {
+  if (cfg && doc && activeId) {
+    const state=position("progress");
+    if(lastPosition!==state) window.ipc.postMessage("progress:" + state);
+    lastPosition=state;
+  }
   if (doc) localStorage.setItem(key, JSON.stringify({ marks, page: page() }));
 }
 function updatePage() {
@@ -464,11 +493,11 @@ function updateThemeButton() {
 }
 function theme(dark) {
   document.body.classList.toggle("dark", dark);
-  localStorage.setItem("avan.theme.v2", dark ? "1" : "0");
+  localStorage.setItem("squirrel.theme.v2", dark ? "1" : "0");
   updateThemeButton();
   window.ipc?.postMessage(dark ? "theme:dark" : "theme:light");
 }
-theme(localStorage.getItem("avan.theme.v2") !== "0");
+theme(localStorage.getItem("squirrel.theme.v2") !== "0");
 action("theme", () => theme(!document.body.classList.contains("dark")));
 action("side", () => {
   const a = document.querySelector("aside");
@@ -770,10 +799,15 @@ async function snapshot() {
 }
 action("save", () =>
   busy(msg("ذخیرهٔ سند…"), async () => {
-    if (await save(await snapshot())) {
+    const bytes = await snapshot();
+    if (await save(bytes)) {
       setDirty(false);
       if (restoredKey) await removeDraft(restoredKey);
       restoredKey = null;
+      const [id,name] = lastSave || [0, "Squirrel-PDF-copy.pdf"];
+      stale = true;
+      await open(new File([bytes],name,{type:"application/pdf"}), null, id, {page: page(), marks});
+      if (stale) notify(localText("Copy saved. Reopen it before signing.", "نسخه ذخیره شد. پیش از امضا دوباره آن را باز کنید."));
     } else backup();
   }),
 );
@@ -812,8 +846,8 @@ function updateHome() {
 action("searchHome", () => $("more").click());
 action("learn", () => $("help").click());
 window.addEventListener("storage",e=>{
-  if(e.key==="avan.favoriteTools.v1")updateHome();
-  if(e.key==="avan.largerText")document.body.classList.toggle("readable",e.newValue==="1");
+  if(e.key==="squirrel.favoriteTools.v1")updateHome();
+  if(e.key==="squirrel.largerText")document.body.classList.toggle("readable",e.newValue==="1");
 });
 action("openTools", () => $("more").click());
 action("allActions", () => $("more").click());
@@ -842,9 +876,9 @@ const note = () =>
   msg(
     "<small>این عملیات ممکن است فهرست، پیوندها، فرم‌های تعاملی و امضای دیجیتال را حفظ نکند. برای حذف امن اطلاعات حساس مناسب نیست.</small>",
   );
-async function combine(images) {
+async function combine(images, supplied) {
   const accept = images ? "image/jpeg,image/png" : ".pdf";
-  const list = await files(accept, true);
+  const list = supplied || await files(accept, true);
   if (!list.length) return;
   dialog(
     images ? msg("ساخت PDF از عکس‌ها") : msg("ادغام فایل‌های PDF"),
@@ -927,13 +961,13 @@ async function combine(images) {
     });
   });
 }
-async function render(n, scale = 2, source = doc, turn = viewer.pagesRotation) {
+async function render(n, scale = 2, source = doc, turn = viewer.pagesRotation, pixelBudget = 15000000) {
   const p = await source.getPage(n);
   const vp = p.getViewport({ scale: 1 });
   scale = Math.min(
     scale,
     5000 / Math.max(vp.width, vp.height),
-    Math.sqrt(15000000 / (vp.width * vp.height)),
+    Math.sqrt(pixelBudget / (vp.width * vp.height)),
   );
   const viewport = p.getViewport({
     scale,
@@ -954,7 +988,15 @@ async function render(n, scale = 2, source = doc, turn = viewer.pagesRotation) {
 }
 async function batch(title, fn) {
   const stop = $("abortJob");
-  let cancelled = false;
+  let cancelled = false, paused = false;
+  const pause = $("pauseJob");
+  const reset = () => {paused = false; pause.textContent = localText("Pause", "مکث");};
+  reset();
+  pause.hidden = true;
+  pause.onclick = () => {
+    if (paused) reset();
+    else {paused = true; pause.textContent = localText("Resume", "ادامه");}
+  };
   stop.textContent = localText("Cancel", "لغو");
   stop.hidden = false;
   stop.disabled = false;
@@ -967,12 +1009,19 @@ async function batch(title, fn) {
     if (cancelled) throw new DOMException("Cancelled", "AbortError");
   };
   try {
+    checkpoint.wait = async () => {
+      pause.hidden = false;
+      while (paused && !cancelled) await new Promise(r => setTimeout(r,120));
+      checkpoint();
+    };
     return await busy(title, () => fn(checkpoint));
   } catch (e) {
     if (!cancelled) throw e;
     notify(localText("Cancelled", "لغو شد"));
     return null;
   } finally {
+    pause.hidden = true;
+    pause.onclick = null;
     stop.onclick = null;
     stop.hidden = true;
   }
@@ -1041,6 +1090,127 @@ async function pngzip() {
   });
   if (output) await save(output, "zip");
 }
+async function recognize(selection) {
+  const { lang, pages, searchable } = selection;
+  if (searchable && (await doc.getMetadata()).info.EncryptFilterName)
+    throw Error(msg("این عملیات برای فایل رمزدار فعال نیست."));
+  return batch(msg("در حال تحلیل تصویر…"), async (checkpoint) => {
+    const results = [], chunks = [],
+      points = [];
+    let current = "",
+      totalBytes = 0,
+      anyText = false;
+    const local = async (file) => {
+      const r = await fetch("./ocr/" + file);
+      if (!r.ok) throw Error(msg("مدل تشخیص متن پیدا نشد"));
+      return r.arrayBuffer();
+    };
+    const langs = await Promise.all(
+      lang.split("+").map(async (code) => ({
+        code,
+        data: new Uint8Array(await local(code + ".traineddata.gz")),
+      })),
+    );
+    const source = URL.createObjectURL(
+      new Blob(
+        [
+          await local("tesseract-core-lstm.wasm.js"),
+          "\n;",
+          await local("worker.min.js"),
+        ],
+        { type: "text/javascript" },
+      ),
+    );
+    let worker;
+    try {
+      worker = await Tesseract.createWorker(langs, 1, {
+        workerPath: source,
+        workerBlobURL: false,
+        cacheMethod: "none",
+        logger: (m) => {
+          if (m.status === "recognizing text")
+            $("progress").textContent =
+              current +
+              msg("تشخیص متن ") +
+              num(Math.round(m.progress * 100)) +
+              msg("٪");
+        },
+        errorHandler: console.error,
+      });
+      let elapsed = 0, count = 0;
+      for (const n of pages) {
+        await checkpoint.wait();
+        const started = performance.now();
+        checkpoint();
+        const eta = count ? " ~" + num(Math.ceil((pages.length-count)*elapsed/count/1000)) + localText("s"," ثانیه") : "";
+        current = num(count + 1) + " / " + num(pages.length) + eta + " • ";
+        $("progress").textContent = current + msg("در حال تحلیل تصویر…");
+        const canvas = await render(n, 3);
+        try {
+          checkpoint();
+          if (searchable) {
+            const data = (
+              await worker.recognize(
+                canvas,
+                { user_defined_dpi: "216" },
+                { pdf: true, text: true },
+              )
+            ).data;
+            if (!data.pdf?.length)
+              throw Error(
+                localText(
+                  "Could not create an OCR page.",
+                  "تولید صفحهٔ قابل جست‌وجو ممکن نشد.",
+                ),
+              );
+            anyText ||= !!data.text?.trim();
+            totalBytes += data.pdf.byteLength;
+            if (totalBytes > 268435456)
+              throw Error(msg("مجموع ورودی‌ها باید حداکثر ۲۵۶ مگابایت باشد"));
+            results.push(data.pdf);
+            points.push(canvas.points);
+            if (results.length === 8 || count + 1 === pages.length) {
+              checkpoint();
+              chunks.push(await process("ocr",results,{points}));
+              results.length = points.length = 0;
+            }
+          } else results.push((await worker.recognize(canvas)).data.text);
+        } finally {
+          canvas.width = 0;
+          elapsed += performance.now()-started;
+          count++;
+        }
+      }
+      checkpoint();
+      if (searchable) {
+        if (!anyText)
+          throw Error(
+            localText(
+              "No text recognized. Check the language or choose a different range.",
+              "متنی شناسایی نشد. زبان یا بازه را تغییر دهید.",
+            ),
+          );
+        $("progress").textContent = localText(
+          "Building searchable PDF…",
+          "ساخت PDF قابل جست‌وجو…",
+        );
+        while (chunks.length > 500) {
+          const part = chunks.splice(0, 500);
+          chunks.unshift(await process("assemble", part));
+          checkpoint();
+        }
+        const data =
+          chunks.length === 1 ? chunks[0] : await process("assemble", chunks);
+        checkpoint();
+        return data;
+      }
+      return results;
+    } finally {
+      await worker?.terminate();
+      URL.revokeObjectURL(source);
+    }
+  });
+}
 async function ocr(entire = false) {
   check("COPY");
   const selection = await ask(
@@ -1086,124 +1256,9 @@ async function ocr(entire = false) {
     },
   );
   if (!selection) return;
-  const { lang, pages, searchable } = selection;
-  if (searchable && (await doc.getMetadata()).info.EncryptFilterName)
-    throw Error(msg("این عملیات برای فایل رمزدار فعال نیست."));
-  const text = await batch(msg("در حال تحلیل تصویر…"), async (checkpoint) => {
-    const results = [],
-      points = [];
-    let current = "",
-      totalBytes = 0,
-      anyText = false;
-    const local = async (file) => {
-      const r = await fetch("./ocr/" + file);
-      if (!r.ok) throw Error(msg("مدل تشخیص متن پیدا نشد"));
-      return r.arrayBuffer();
-    };
-    const langs = await Promise.all(
-      lang.split("+").map(async (code) => ({
-        code,
-        data: new Uint8Array(await local(code + ".traineddata.gz")),
-      })),
-    );
-    const source = URL.createObjectURL(
-      new Blob(
-        [
-          await local("tesseract-core-lstm.wasm.js"),
-          "\n;",
-          await local("worker.min.js"),
-        ],
-        { type: "text/javascript" },
-      ),
-    );
-    let worker;
-    try {
-      worker = await Tesseract.createWorker(langs, 1, {
-        workerPath: source,
-        workerBlobURL: false,
-        cacheMethod: "none",
-        logger: (m) => {
-          if (m.status === "recognizing text")
-            $("progress").textContent =
-              current +
-              msg("تشخیص متن ") +
-              num(Math.round(m.progress * 100)) +
-              msg("٪");
-        },
-        errorHandler: console.error,
-      });
-      for (const n of pages) {
-        checkpoint();
-        current = num(results.length + 1) + " / " + num(pages.length) + "  •  ";
-        $("progress").textContent = current + msg("در حال تحلیل تصویر…");
-        const canvas = await render(n, 3);
-        try {
-          checkpoint();
-          if (searchable) {
-            const data = (
-              await worker.recognize(
-                canvas,
-                { user_defined_dpi: "216" },
-                { pdf: true, text: true },
-              )
-            ).data;
-            if (!data.pdf?.length)
-              throw Error(
-                localText(
-                  "Could not create an OCR page.",
-                  "تولید صفحهٔ قابل جست‌وجو ممکن نشد.",
-                ),
-              );
-            anyText ||= !!data.text?.trim();
-            totalBytes += data.pdf.byteLength;
-            if (totalBytes > 268435456)
-              throw Error(msg("مجموع ورودی‌ها باید حداکثر ۲۵۶ مگابایت باشد"));
-            results.push(data.pdf);
-            points.push(canvas.points);
-          } else results.push((await worker.recognize(canvas)).data.text);
-        } finally {
-          canvas.width = 0;
-        }
-      }
-      checkpoint();
-      if (searchable) {
-        if (!anyText)
-          throw Error(
-            localText(
-              "No text recognized. Check the language or choose a different range.",
-              "متنی شناسایی نشد. زبان یا بازه را تغییر دهید.",
-            ),
-          );
-        $("progress").textContent = localText(
-          "Building searchable PDF…",
-          "ساخت PDF قابل جست‌وجو…",
-        );
-        const chunks = [];
-        for (let start = 0; start < results.length; start += 100) {
-          checkpoint();
-          chunks.push(
-            await process("ocr", results.slice(start, start + 100), {
-              points: points.slice(start, start + 100),
-            }),
-          );
-          results.fill(null, start, start + 100);
-        }
-        while (chunks.length > 500) {
-          const part = chunks.splice(0, 500);
-          chunks.unshift(await process("assemble", part));
-          checkpoint();
-        }
-        const data =
-          chunks.length === 1 ? chunks[0] : await process("assemble", chunks);
-        checkpoint();
-        return data;
-      }
-      return results.join("\n\f\n");
-    } finally {
-      await worker?.terminate();
-      URL.revokeObjectURL(source);
-    }
-  });
+  const result = await recognize(selection);
+  const searchable = selection.searchable;
+  const text = !result || searchable ? result : result.join("\n\f\n");
   if (text === null) return;
   if (searchable) return save(text);
   dialog(
@@ -1235,6 +1290,7 @@ async function ocr(entire = false) {
 async function tool(id) {
   if (id === "merge" || id === "images") return combine(id === "images");
   if (id in studioTools) {
+    if (cfg && !cfg.studio) throw Error(localText("Install the full package to use Studio.", "برای استفاده از استودیو بستهٔ کامل را نصب کنید."));
     if (!doc && !standalone.has(id)) return pick(id);
     return studio(id, {
       $,
@@ -1252,7 +1308,7 @@ async function tool(id) {
       notify,
       guard,
       snapshot,
-      dirty,
+      dirty: dirty || stale,
     });
   }
   if (!doc) return pick(id);
@@ -1307,22 +1363,42 @@ async function tool(id) {
         const blob = await new Promise((r) => c.toBlob(r));
         return save(await blob.arrayBuffer(), "png");
       }
-      let text = "";
+      const pages = [], missing = [];
       for (let n = 1; n <= doc.numPages; n++) {
-        $("progress").textContent =
-          msg("استخراج صفحهٔ ") + num(n) + msg(" از ") + num(doc.numPages);
+        $("progress").textContent = msg("استخراج صفحهٔ ") + num(n) + msg(" از ") + num(doc.numPages);
         const content = await (await doc.getPage(n)).getTextContent();
-        if (n > 1 && id === "docx") text += "\f";
-        text +=
-          content.items
-            .map((i) => (i.str || "") + (i.hasEOL ? "\n" : ""))
-            .join("") + "\n\n";
+        const line = content.items.map(i => (i.str || "") + (i.hasEOL ? "\n" : "")).join("");
+        pages.push(line);
+        if (!line.trim()) missing.push(n);
       }
-      if (!text.trim()) return "scan";
-      if (id === "docx")
-        await save(await process("docx", [enc.encode(text)]), "docx");
-      else await save(enc.encode("\ufeff" + text), "txt");
+      return missing.length === pages.length ? "scan" : {pages,missing};
     });
+    if (result !== "scan") {
+      const {pages,missing} = result;
+      if (missing.length) {
+        const choice = await ask(localText("Mixed PDF","سند ترکیبی"),
+          "<p>" + num(missing.length) + localText(" pages have no selectable text. OCR only these pages and review the result. Handwriting and formulas may be inaccurate."," صفحه متن قابل انتخاب ندارد. فقط این صفحه‌ها را تشخیص دهید و نتیجه را بازبینی کنید. دست‌خط و فرمول‌ها ممکن است اشتباه باشند.") +
+          '</p><select id="mixedLang"><option value="fas+eng">فارسی + English</option><option value="eng">English</option><option value="fas">فارسی</option><option value="skip">'+localText("Skip these pages","رد کردن این صفحه‌ها")+"</option></select>",
+          localText("Continue","ادامه"),()=>$("mixedLang").value);
+        if (!choice) return;
+        if (choice !== "skip") {
+          const rows = await recognize({lang:choice,pages:missing,searchable:false});
+          if (!rows) return;
+          missing.forEach((n,i)=>pages[n-1]=rows[i]||"");
+          const review = ask(localText("Review extracted text","بازبینی متن"),
+            '<textarea id="mixedReview" dir="auto" rows="12"></textarea>',localText("Export","خروجی"),()=>$("mixedReview").value);
+          $("mixedReview").value = pages.join("\n\f\n");
+          const reviewed = await review;
+          if (reviewed === null) return;
+          return exportPages(reviewed);
+        }
+      }
+      return exportPages(pages.join("\n\f\n"));
+      async function exportPages(text) {
+        if (id === "docx") return save(await process("docx",[enc.encode(text)]),"docx");
+        return save(enc.encode("\ufeff"+text),"txt");
+      }
+    }
     if (result === "scan" && await ask(
       localText("No selectable text", "متن قابل انتخاب پیدا نشد"),
       localText("<p>Try Batch OCR for printed scans. It may misread handwriting and formulas. Review the text before saving.</p>",
@@ -1535,7 +1611,8 @@ action("print", async () => {
     await busy(msg("آماده‌سازی چاپ…"), async () => {
       for (let n = range[0]; n <= range[1]; n++) {
         $("progress").textContent = msg("آماده‌سازی صفحهٔ ") + num(n);
-        const c = await render(n, allow("PRINT_HIGH_QUALITY") ? 2 : 1.5);
+        const budget = Math.min(15000000, 80000000 / (range[1]-range[0]+1));
+        const c = await render(n, allow("PRINT_HIGH_QUALITY") ? 2 : 1.5, doc, viewer.pagesRotation, budget);
         const img = new Image();
         img.src = URL.createObjectURL(
           await new Promise((r) => c.toBlob(r, "image/jpeg", 0.96)),
@@ -1553,7 +1630,7 @@ action("print", async () => {
   }
 });
 action("help", () => {
-  dialog(msg("راهنمای Squirrel PDF ۰٫۸٫۱"),"");
+  dialog(msg("راهنمای Squirrel PDF ۰٫۹٫۰"),"");
   guide({root:$("content"),t:localText,icon,launch:launchFromDialog,browser:inBrowser});
   const btn=document.createElement("button");
   btn.id="licenses";
@@ -1593,6 +1670,7 @@ action("language", () => {
 });
 function applyLanguage(code){
   localize(code);
+  if (cfg) modeLabels();
   updateHome();
   updateThemeButton();
   $("toast").hidden = true;
@@ -1762,12 +1840,13 @@ guard(async () => {
       new File([arg.subarray(pos + 1)], dec.decode(arg.subarray(0, pos)), {
         type: "application/pdf",
       }),
+      null, arg.documentId, cfg,
     );
-    if (doc && window.avanPage) jump(Math.min(doc.numPages, window.avanPage));
-    if (doc && window.avanPrint) $("print").click();
-    else if (doc && window.avanTools) $("more").click();
-  } else if (["merge", "board", "images", "ocr"].includes(window.avanQuick)) {
-    const quick = window.avanQuick;
+    if (doc && window.squirrelPage) jump(Math.min(doc.numPages, window.squirrelPage));
+    if (doc && window.squirrelPrint) $("print").click();
+    else if (doc && window.squirrelTools) $("more").click();
+  } else if (["merge", "board", "images", "ocr"].includes(window.squirrelQuick)) {
+    const quick = window.squirrelQuick;
     const multi = quick === "merge" || quick === "images";
     const prompt = quick === "images"
       ? localText("Choose JPG or PNG images to assemble into one PDF.", "تصویرهای JPG یا PNG را برای ساخت یک PDF انتخاب کنید.")
@@ -1780,11 +1859,160 @@ guard(async () => {
       multi ? localText("Choose files", "انتخاب فایل‌ها") : msg("انتخاب فایل"))) {
       await tool(quick);
     }
-  } else if (window.avanTools) $("more").click();
+  } else if (window.squirrelTools) $("more").click();
   else if (!inBrowser && (await listDrafts()).length) await drafts();
 });
 
-document.body.classList.toggle("readable",localStorage.getItem("avan.largerText")==="1");
+document.body.classList.toggle("readable",localStorage.getItem("squirrel.largerText")==="1");
 updateHome();
 describeToolbar(localText);
 document.body.classList.add("initialized");
+
+// Embedded workspace. Only ids issued by the desktop file picker can select a native tab.
+function position(action) {
+  return JSON.stringify({id:doc ? activeId : 0,page:doc ? page() : 1,marks:doc ? marks : [],
+    theme:document.body.classList.contains("dark")?"dark":"light",lang:language(),action});
+}
+async function leave() {
+  if (!cfg || $("modal").open || !$("busy").hidden || !await canLeave()) return;
+  window.ipc.postMessage("return:"+position("reader"));
+}
+function modeLabels() {
+  $("backReader").lastChild.textContent = localText("Reader","مطالعه");
+  $("prefs").title = localText("Settings & utilities","تنظیمات و ابزارهای بیشتر");
+  $("prefs").setAttribute("aria-label",$("prefs").title);
+  $("switchMode").textContent = document.body.classList.contains("selection") ?
+    localText("Annotate","یادداشت") : localText("Select text","انتخاب متن");
+}
+const appearance = ["compact","sepia","teal"];
+const desktopPrefs = ["separate","restore","alwaysHome","continuous"];
+const labels = [
+  ["Compact toolbar","نوار فشرده"],["Sepia pages","صفحات کرم‌رنگ"],["Teal accent","رنگ فیروزه‌ای"],
+  ["Open in separate windows","باز کردن در پنجره‌های جدا"],["Restore tabs","بازیابی زبانه‌ها"],
+  ["Show library on startup","شروع از کتابخانه"],["Start in continuous view","شروع با پیمایش پیوسته"]
+];
+function setPrefs(values) {
+  for (const k of appearance) {
+    document.body.classList.toggle(k,values[k]);
+    localStorage.setItem("squirrel."+k,values[k]?"1":"0");
+  }
+  for (const k of desktopPrefs) cfg[k]=values[k];
+  window.ipc.postMessage("preferences:"+JSON.stringify(desktopPrefs.map(k=>!!cfg[k])));
+}
+function preferences() {
+  const t=localText, keys=appearance.concat(desktopPrefs);
+  const prefs=()=>Object.fromEntries(keys.map(k=>[k,appearance.includes(k)?document.body.classList.contains(k):!!cfg[k]]));
+  dialog($("prefs").title,'<div id="optionsGrid"></div>');
+  keys.forEach((key,i)=>{
+    const el=document.createElement("label"), box=document.createElement("input");
+    box.type="checkbox";box.id="pref-"+key;box.checked=prefs()[key];
+    box.onchange=()=>setPrefs({...prefs(),[key]:box.checked});
+    el.append(box,t(...labels[i]));$("optionsGrid").append(el);
+  });
+  const item=(id,name,hint,fn)=>{
+    const el=document.createElement("button"), sub=document.createElement("small");
+    el.id=id;sub.textContent=hint;el.append(name,sub);$("optionsGrid").append(el);
+    el.onclick=()=>{ $("modal").close();guard(fn); };
+  };
+  item("releasePage",t("Updates","به‌روزرسانی"),t("Open GitHub Releases","نمایش نسخه‌ها در گیت‌هاب"),()=>window.ipc.postMessage("updates"));
+  item("backupPrefs",t("Export settings","خروجی تنظیمات"),t("These seven options only","فقط این هفت گزینه"),()=>save(enc.encode(JSON.stringify({version:1,options:prefs()},null,2)),"json"));
+  item("loadPrefs",t("Import settings","بازیابی تنظیمات"),t("Load a JSON backup","انتخاب فایل JSON"),async()=>{
+    const [f]=await files(".json");if(!f)return;
+    if(f.size>8192)throw Error("Invalid settings");
+    const {version,options}=JSON.parse(await f.text());
+    if(version!==1 || !keys.every(k=>typeof options?.[k]==="boolean"))throw Error("Invalid settings");
+    setPrefs(options);preferences();
+  });
+  item("multiFind",t("Search PDFs","جست‌وجوی چند سند"),t("Search selectable text in local files","متن قابل انتخاب در چند فایل"),searchPdfs);
+  item("clipPDF",t("Clipboard to PDF","کلیپ‌بورد به PDF"),t("Paste an image with Ctrl+V","تصویر را با Ctrl+V وارد کنید"),()=>{
+    dialog(t("Paste image","درج تصویر"),'<p tabindex="0" id="pasteImage">Ctrl + V</p>');
+    $("pasteImage").focus();
+  });
+  if (doc) {
+    item("inspectPages",t("Check pages","تحلیل صفحه‌ها"),t("Find blank and identical previews","یافتن تصاویر خالی و تکراری"),inspectPages);
+    if(cfg.studio)item("embeddedImages",t("Extract images","استخراج تصاویر"),t("Original page image objects in ZIP","تصاویر جاسازی‌شده در ZIP"),async()=>{
+      check("COPY");
+      await busy(t("Extracting…","استخراج…"),async()=>save(await process("extractImages",[await snapshot()],{},"studio"),"zip"));
+    });
+  }
+}
+window.addEventListener("paste",e=>{
+  if (!$("modal").open || !$("pasteImage")) return;
+  e.preventDefault();
+  const image=[...e.clipboardData.files].find(f=>["image/png","image/jpeg"].includes(f.type));
+  if (image) { $("modal").close();guard(()=>combine(true,[image])); }
+});
+function report(title,rows) {
+  dialog(title,'<div id="summaryRows"></div>');
+  $("summaryRows").textContent=rows.join("\n")||localText("No matches","موردی پیدا نشد");
+}
+async function inspectPages() {
+  check("COPY");
+  const t=localText, title=t("Page suggestions • review before removal","پیشنهادها • پیش از حذف بازبینی کنید");
+  const result=await batch(title,async cp=>{
+    const seen=new Map(), rows=[];
+    for(let i=1;i<=doc.numPages;i++){
+      await cp.wait();
+      $("progress").textContent=i+" / "+doc.numPages;
+      const c=await render(i,0.5,doc,0,100000);
+      const pixels=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+      const digest=await crypto.subtle.digest("SHA-256",pixels);
+      const key=[c.width,c.height,...new Uint8Array(digest)].join("-");
+      if(pixels.every(v=>v>=249))rows.push(num(i)+t(" • possibly blank"," • احتمالاً خالی"));
+      if(seen.has(key))rows.push(num(i)+t(" • same preview as "," • پیش‌نمایش مشابه ")+num(seen.get(key)));
+      else seen.set(key,i);
+      c.width=0;
+    }
+    return rows;
+  });
+  if(result)report(title,result);
+}
+async function searchPdfs(){
+  const t=localText,title=t("Search PDFs","جست‌وجوی چند سند");
+  const query=await ask(title,'<input id="multiQuery" dir="auto">',t("Choose files","انتخاب فایل‌ها"),()=>$("multiQuery").value.trim());
+  if(!query)return;
+  const list=await files(".pdf",true);
+  if(!list.length)return;
+  const fold=s=>s.toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+  const result=await batch(title,async cp=>{
+    const rows=[];
+    if(!pdf.GlobalWorkerOptions.workerSrc)pdf.GlobalWorkerOptions.workerSrc=new URL("./pdf/pdf.worker.min.mjs",location.href).href;
+    for(const file of list){
+      await cp.wait();
+      if(file.size>268435456){rows.push(file.name+" • >256 MiB");continue;}
+      const task=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false});
+      try {
+        const other=await task.promise;
+        const perms=await other.getPermissions();
+        if(perms&&!perms.includes(pdf.PermissionFlag.COPY))throw Error();
+        for(let n=1;n<=other.numPages;n++){
+          await cp.wait();
+          $("progress").textContent=file.name+" • "+n+"/"+other.numPages;
+          const text=(await (await other.getPage(n)).getTextContent()).items.map(x=>x.str).join("");
+          if(fold(text).includes(fold(query)))rows.push(file.name+" • "+num(n));
+        }
+      }catch(err){
+        if(err.name==="AbortError")throw err;
+        rows.push(file.name+t(" • unavailable"," • در دسترس نیست"));
+      }finally{await task.destroy();}
+    }
+    return rows;
+  });
+  if(result)report(title,result);
+}
+if (cfg) {
+  for (const k of appearance) document.body.classList.toggle(k,localStorage.getItem("squirrel."+k)==="1");
+  for (const k of ["prefs","backReader","switchMode"]) $(k).hidden=false;
+  document.body.classList.toggle("selection",!!cfg.read);
+  modeLabels();
+  action("backReader",leave);
+  action("prefs",preferences);
+  action("switchMode",()=>{
+    if (mode) setMode(0);
+    document.body.classList.toggle("selection");modeLabels();
+  });
+  window.addEventListener("keydown",e=>{
+    if(e.ctrlKey && e.code==="KeyE"){e.preventDefault();guard(leave);}
+  });
+  window.squirrelIncoming=()=>notify(localText("New tab in Reader","زبانهٔ جدید در بخش مطالعه"));
+}

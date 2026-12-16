@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 Preview
+
+- Integrated the on-demand editor into the reader window and added a continuous text-selection view.
+- Linked Save a copy to the active document and added a signing preview.
+- Added selective OCR for mixed pages, batch pause, a time estimate and smaller page groups.
+- Added SQLite reading state, pinned tabs, Explorer forwarding, split options, settings backup, utilities, portable packaging and automated workspace checks.
+
+See [release notes and limits](docs/RELEASE-0.9.0.md).
+
 ## 0.8.1 — Squirrel-Ware preview
 
 - Renamed Avan PDF to Squirrel PDF throughout the reader, editor and installer. Added publisher metadata, a squirrel icon and dedicated Windows file registration.

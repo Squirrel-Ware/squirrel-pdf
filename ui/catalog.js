@@ -70,7 +70,7 @@ export function explainHome(t) {
   }
 }
 
-const favoriteKey = "avan.favoriteTools.v1";
+const favoriteKey = "squirrel.favoriteTools.v1";
 function favorites() {
   try {
     const ids = JSON.parse(localStorage.getItem(favoriteKey));

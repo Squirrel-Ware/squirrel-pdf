@@ -2352,7 +2352,7 @@ dependencies = [
 
 [[package]]
 name = "squirrel-pdf"
-version = "0.8.1"
+version = "0.9.0"
 dependencies = [
  "include_dir",
  "lopdf",

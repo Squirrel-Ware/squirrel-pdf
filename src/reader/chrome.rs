@@ -58,7 +58,7 @@ impl App {
         );
         if large {
             c.text(
-                (x + 107, y + 2, 37, size),
+                (x + 112, y + 2, 32, size),
                 "PDF",
                 12,
                 self.palette()[5],
@@ -235,7 +235,7 @@ impl App {
         );
         c.text(
             r(16, h - 39, rail - 32, 26),
-            "SQUIRREL PDF   /   0.8.1",
+            "SQUIRREL PDF   /   0.9.0",
             11,
             muted,
             true,
@@ -739,7 +739,7 @@ impl App {
         let w = c.w;
         let n = self.state.tabs.len();
         let i = self.state.active;
-        let compact = w < 1050;
+        let compact = w < 1150;
         c.fill((0, 0, w, 54), surface, false);
         self.brand(c, 15, 11, surface, false);
         self.hits.push(((8, 6, 101, 41), Act::Home));
@@ -747,7 +747,8 @@ impl App {
         let mut x = 122;
         for (k, (key, label, act, len)) in [
             ("folder-open", self.t("Open", "باز کردن"), Act::Open, 85),
-            ("pencil", self.t("Editor", "ویرایش"), Act::Editor, 88),
+            ("book-open", self.t("Read", "مطالعه"), Act::Read, 80),
+            ("pencil", self.t("Edit", "ویرایش"), Act::Editor, 78),
             ("search", self.t("Find", "جست‌وجو"), Act::Find, 88),
             ("rotate-cw", self.t("Rotate", "چرخش"), Act::Rotate, 89),
             ("printer", self.t("Print", "چاپ"), Act::Print, 82),
@@ -756,7 +757,7 @@ impl App {
         .into_iter()
         .enumerate()
         {
-            let short = compact && matches!(k, 3 | 4);
+            let short = compact && (matches!(k, 3..=5) || w < 900 && k != 2);
             let bw = if short {
                 38
             } else if self.state.rtl() && k == 0 {
@@ -773,8 +774,8 @@ impl App {
                 if short { "" } else { label },
                 act,
                 k == 0
-                    || k == 2 && self.search.is_some()
-                    || k == 3 && self.state.tabs[i].turns != 0,
+                    || k == 3 && self.search.is_some()
+                    || k == 4 && self.state.tabs[i].turns != 0,
             );
             x += bw + 3;
         }
@@ -825,7 +826,16 @@ impl App {
             };
             c.panel(bar, fill, 9);
             let color = if k == i { accent } else { muted };
-            c.icon((x + 10, 69, 17, 17), "file-text", color, fill);
+            c.icon(
+                (x + 10, 69, 17, 17),
+                if self.state.pinned.contains(&tab.path) {
+                    "bookmark"
+                } else {
+                    "file-text"
+                },
+                color,
+                fill,
+            );
             c.label(
                 (x + 34, 60, tw - 72, 35),
                 &tab.name(),
@@ -962,7 +972,11 @@ impl App {
         c.icon((16, h - 29, 17, 17), "book-open", accent, surface);
         c.label(
             (42, h - 39, w - 388, 36),
-            status,
+            &format!(
+                "{}%   ·   {}",
+                tab.page.min(count) as u64 * 100 / count as u64,
+                status
+            ),
             13,
             muted,
             false,

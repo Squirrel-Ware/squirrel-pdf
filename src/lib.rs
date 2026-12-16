@@ -1,6 +1,7 @@
 //! Native document operations. The renderer never supplies a filesystem path.
 mod export;
 mod pages;
+pub mod reading;
 use lopdf::{
     dictionary,
     encryption::crypt_filters::{Aes256CryptFilter, CryptFilter},

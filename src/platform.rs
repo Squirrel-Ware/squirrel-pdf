@@ -1,4 +1,4 @@
-use avan::Result;
+use squirrel_pdf::Result;
 use std::{
     io::Write,
     os::windows::process::CommandExt,
@@ -50,8 +50,8 @@ pub fn run(body: &[u8]) -> Result<Vec<u8>> {
 }
 pub fn browser(language: &str, light: bool) -> Result<()> {
     studio("browser.py")?
-        .env("AVAN_LANG", avan::locale::valid(language))
-        .env("AVAN_THEME", if light { "light" } else { "dark" })
+        .env("SQUIRREL_LANG", squirrel_pdf::locale::valid(language))
+        .env("SQUIRREL_THEME", if light { "light" } else { "dark" })
         .spawn()?;
     Ok(())
 }
@@ -80,7 +80,9 @@ pub fn sandbox(input: PathBuf) -> Result<()> {
     {
         return Err("Choose a PDF.".into());
     }
-    let temp = tempfile::Builder::new().prefix("AvanReview-").tempdir()?;
+    let temp = tempfile::Builder::new()
+        .prefix("SquirrelReview-")
+        .tempdir()?;
     let share = temp.path().join("Reader");
     std::fs::create_dir(&share)?;
     std::fs::copy(std::env::current_exe()?, share.join("SquirrelPDF.exe"))?;
@@ -104,4 +106,22 @@ pub fn sandbox(input: PathBuf) -> Result<()> {
         drop(temp);
     });
     Ok(())
+}
+
+pub fn releases() {
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    let url: Vec<u16> = "https://github.com/Squirrel-Ware/squirrel-pdf/releases"
+        .encode_utf16()
+        .chain([0])
+        .collect();
+    unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            url.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        );
+    }
 }

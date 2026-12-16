@@ -212,7 +212,7 @@ def widget(src, o):
         form.DR = D()
     if "/Font" not in form.DR:
         form.DR.Font = D()
-    form.DR.Font.AvanHelv = d.make_indirect(
+    form.DR.Font.SquirrelHelv = d.make_indirect(
         D(
             Type=N.Font,
             Subtype=N.Type1,
@@ -248,7 +248,7 @@ def widget(src, o):
         field.AS = N.Off
         field.AP = D(N=D(Off=appearance(False), Yes=appearance(True)))
     else:
-        field.DA = S("/AvanHelv 0 Tf 0 g")
+        field.DA = S("/SquirrelHelv 0 Tf 0 g")
         field.V = S("")
         field.Ff = 4096 if o["kind"] == "multi" else 0
     ref = d.make_indirect(field)
@@ -293,7 +293,7 @@ def signatures(src, o, extra):
         import secrets
 
         info = signers.PdfSignatureMetadata(
-            field_name="Avan_" + secrets.token_hex(5),
+            field_name="Squirrel_" + secrets.token_hex(5),
             reason=o.get("reason") or None,
             md_algorithm="sha256",
         )
@@ -713,6 +713,24 @@ def convert(parts, o):
     src = parts[0]
     if op in ("objects", "replaceText", "replaceImage"):
         return objects(src, o, parts[1:])
+    if op == "extractImages":
+        import pikepdf
+        out = BytesIO()
+        seen = set()
+        with opened(src) as pdf, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+            for number, page in enumerate(pdf.pages, 1):
+                for index, obj in enumerate(page.images.values(), 1):
+                    if obj.objgen in seen:
+                        continue
+                    seen.add(obj.objgen)
+                    require(0 < int(obj.Width)*int(obj.Height) <= 32000000, "Image too large")
+                    stream = BytesIO()
+                    ext = pikepdf.PdfImage(obj).extract_to(stream=stream)
+                    require(re.fullmatch(r"\.[A-Za-z0-9]+", ext), "Unsupported image format")
+                    archive.writestr(f"page-{number:04}-image-{index:03}{ext}", stream.getvalue())
+                    require(out.tell() <= LIMIT, "Output exceeds size limit")
+        require(seen, "No embedded page images found")
+        return out.getvalue()
     if op == "translate":
         import requests
 

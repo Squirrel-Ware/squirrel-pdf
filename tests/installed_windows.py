@@ -36,7 +36,7 @@ def run():
             r"Software\Microsoft\Windows\CurrentVersion\Uninstall\SquirrelPDF",
             "DisplayVersion",
         )
-        == "0.8.1"
+        == "0.9.0"
     )
     print("Application and registration OK")
     guide = (base / "Guide-FA.pdf").read_bytes()

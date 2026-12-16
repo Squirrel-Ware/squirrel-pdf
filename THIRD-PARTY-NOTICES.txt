@@ -1,4 +1,4 @@
-Squirrel PDF Reader 0.8.1 | Third-party software notices
+Squirrel PDF Reader 0.9.0 | Third-party software notices
 
 * PDF.js 6.5.438 by Mozilla contributors, legacy build (Apache-2.0)
 * Tesseract.js 6.0.1 and Tesseract.js-core 6.1.2 (Apache-2.0).

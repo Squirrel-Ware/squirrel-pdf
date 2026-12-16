@@ -1,4 +1,4 @@
-# Signing an Squirrel PDF Windows release
+# Signing a Squirrel PDF Windows release
 
 This preview is unsigned. Windows Authenticode identifies the publisher of an executable. PDF signatures inside Squirrel PDF and signed Git tags serve different purposes.
 
@@ -8,7 +8,7 @@ Open Developer PowerShell for Visual Studio with Windows SDK SignTool on PATH. U
 
 ```powershell
 Get-Command signtool.exe
-.\scripts\Test-Sign.ps1 -InputFile ..\Squirrel-PDF-0.8.1-Setup-x64.exe
+.\scripts\Test-Sign.ps1 -InputFile ..\Squirrel-PDF-0.9.0-Setup-x64.exe
 ```
 
 This optional script creates a nonexportable test key with a 14-day certificate under CurrentUser/My. It signs a separate TEST-ONLY copy of the installer without a timestamp. It leaves the original and the trust stores unchanged. An untrusted-chain result is expected. Do not distribute that copy. The script prints the thumbprint to identify the test certificate for later removal using certmgr.msc. Do not remove any other certificate.
@@ -28,7 +28,7 @@ $thumb = Read-Host "Public code-signing certificate thumbprint"
 $tsa = Read-Host "Issuer-provided HTTPS RFC 3161 URL"
 python installer/publish.py --thumbprint $thumb --timestamp $tsa
 if ($LASTEXITCODE -ne 0) { throw 'Signing failed' }
-$path = '..\Squirrel-PDF-0.8.1-Setup-x64-signed.exe'
+$path = '..\Squirrel-PDF-0.9.0-Setup-x64-signed.exe'
 signtool verify /pa /v /tw $path
 if ($LASTEXITCODE -ne 0) { throw 'Verify signature and timestamp before distributing' }
 Get-AuthenticodeSignature $path | Format-List Status,SignerCertificate,TimeStamperCertificate
@@ -49,6 +49,6 @@ Use a separate protected signing environment. Do not add a PFX, private key, tok
 
 ## Code signing policy
 
-Squirrel-Ware maintains Squirrel PDF. Version 0.8.1 is an unsigned preview. A release must identify its signing status and provide a checksum of the exact distributed installer. Signing approval belongs to the publisher. Review the tagged source, build inputs, tests and installer contents before authorizing a signature. No signing credentials are available to pull requests. Report unexpected or misrepresented releases through the process in SECURITY.md.
+Squirrel-Ware maintains Squirrel PDF. Version 0.9.0 is an unsigned preview. A release must identify its signing status and provide a checksum of the exact distributed installer. Signing approval belongs to the publisher. Review the tagged source, build inputs, tests and installer contents before authorizing a signature. No signing credentials are available to pull requests. Report unexpected or misrepresented releases through the process in SECURITY.md.
 
 For an open-source signing application, start at [SignPath Foundation](https://signpath.org/) and review its [conditions](https://signpath.org/terms). A Foundation certificate identifies the Foundation as publisher. An independently validated certificate or managed service uses the verified identity approved by its issuer. Confirm the displayed name and geographical eligibility before buying. The GitHub organization name is a project identity and does not establish a certificate subject.

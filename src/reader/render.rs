@@ -1,4 +1,4 @@
-use avan::{session::raster, Result};
+use squirrel_pdf::{session::raster, Result};
 use std::{
     io::Cursor,
     path::PathBuf,
@@ -100,7 +100,7 @@ fn paint(d: &PdfDocument, j: &Job) -> Result<Image> {
     }
     Ok(Image {
         count,
-        pixels: avan::session::turn_pixels(pixels, x, y, j.turns),
+        pixels: squirrel_pdf::session::turn_pixels(pixels, x, y, j.turns),
         size: (rx as i32, ry as i32),
         display,
     })

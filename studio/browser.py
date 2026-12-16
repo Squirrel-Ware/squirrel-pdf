@@ -77,7 +77,7 @@ class Session(BaseHTTPRequestHandler):
         if (
             not self.valid()
             or self.headers.get("Origin") != "http://" + host
-            or self.headers.get("X-Avan") != "1"
+            or self.headers.get("X-Squirrel") != "1"
         ):
             return self.reply(403)
         name = self.path[len(prefix) :]
@@ -127,8 +127,8 @@ if __name__ == "__main__":
             + host
             + prefix
             + "#"
-            + (os.getenv("AVAN_LANG") if os.getenv("AVAN_LANG") in ("fa","zh","ru","hi","de","fr","es","ar") else "en")
-            + ("-light" if os.getenv("AVAN_THEME") == "light" else "-dark")
+            + (os.getenv("SQUIRREL_LANG") if os.getenv("SQUIRREL_LANG") in ("fa","zh","ru","hi","de","fr","es","ar") else "en")
+            + ("-light" if os.getenv("SQUIRREL_THEME") == "light" else "-dark")
         )
         if os.name == "nt":
             os.startfile(url)

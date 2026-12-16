@@ -1,13 +1,16 @@
 mod find;
-enum Message {
+mod inbox;
+pub(crate) enum Message {
+    Editor(String),
+    Open(Vec<PathBuf>),
     Paint(render::Response),
-    Found(u64, Option<avan::search::Matches>),
+    Found(u64, Option<squirrel_pdf::search::Matches>),
 }
 mod draw;
 mod render;
-use avan::{session::Session, Result};
 use draw::{inside, Box2, Canvas};
 use render::{Job, Response};
+use squirrel_pdf::{session::Session, Result};
 use std::{fs, path::PathBuf, sync::mpsc::Sender};
 use tao::{
     dpi::LogicalSize,
@@ -23,6 +26,11 @@ include!("reader/actions.rs");
 struct App {
     state: Session,
     file: PathBuf,
+    library: Option<squirrel_pdf::reading::Library>,
+    proxy: tao::event_loop::EventLoopProxy<Message>,
+    editor: Option<crate::desktop::Editor>,
+    editor_dirty: bool,
+    forgotten: Option<(Vec<squirrel_pdf::session::Tab>, Vec<PathBuf>)>,
     tx: Sender<Vec<Job>>,
     jobs: Vec<Job>,
     images: Vec<Response>,
@@ -46,7 +54,7 @@ struct App {
 }
 impl App {
     fn t<'a>(&self, en: &'a str, fa: &'a str) -> &'a str {
-        avan::locale::get(self.state.lang(), en, fa)
+        squirrel_pdf::locale::get(self.state.lang(), en, fa)
     }
     fn btn(&mut self, c: &Canvas, b: Box2, txt: &str, act: Act, on: bool) {
         let [_, surface, fg, _, tint, accent] = self.palette();
@@ -112,7 +120,7 @@ impl App {
         let mut jobs = vec![];
         for k in 0..if split { 2 } else { 1 } {
             let mut t = self.state.tabs[(i + k) % n].clone();
-            if split {
+            if split && !self.state.independent {
                 t.page = tab.page;
                 t.zoom = tab.zoom;
                 t.width = tab.width
@@ -199,6 +207,11 @@ impl App {
             } else {
                 tab.name()
             };
+            let status = if let Some(Act::Select(k)) = self.at() {
+                self.state.tabs[k].path.display().to_string()
+            } else {
+                status
+            };
             let tip = match self.at() {
                 Some(Act::Find) => self.t("Find text   ·   Ctrl+F", "جست‌وجو در متن   ·   Ctrl+F"),
                 Some(Act::Home) => self.t("Back to library", "بازگشت به کتابخانه"),
@@ -230,7 +243,10 @@ impl App {
                     "Toggle fit page and fit width",
                     "تغییر بین عرض صفحه و نمای کامل",
                 ),
-                Some(Act::Select(k)) => &self.state.tabs[k].name(),
+                Some(Act::Read) => self.t(
+                    "Continuous reading and text selection  ·  Ctrl+D",
+                    "مطالعهٔ پیوسته و انتخاب متن  ·  Ctrl+D",
+                ),
                 _ => &status,
             };
             self.status(c, tip);
@@ -240,7 +256,11 @@ impl App {
 impl App {
     fn persist(&mut self) {
         self.state.remember();
-        self.notice = self.state.save(&self.file).is_err()
+        let saved = self.state.save(&self.file).is_ok();
+        self.notice = !saved || self.library.is_none();
+        if let (Some(db), Some(tab)) = (&self.library, self.state.tabs.get(self.state.active)) {
+            self.notice |= db.save(tab).is_err();
+        }
     }
     fn open(&mut self, path: PathBuf) {
         if path
@@ -249,7 +269,19 @@ impl App {
             && path.is_file()
         {
             self.dismiss_search();
-            self.state.open(std::path::absolute(&path).unwrap_or(path));
+            let path = std::path::absolute(&path).unwrap_or(path);
+            let fresh = !self.state.tabs.iter().any(|t| t.path == path);
+            let saved = self
+                .library
+                .as_ref()
+                .and_then(|db| db.get(&path).ok().flatten());
+            self.state.open(path);
+            if fresh {
+                if let Some(tab) = saved {
+                    self.state.tabs[self.state.active] = tab;
+                }
+            }
+            self.state.sort_pinned();
             self.home = false;
             self.pan = (0, 0)
         } else {
@@ -357,51 +389,41 @@ impl App {
                 }
                 return;
             }
-            Act::Editor | Act::Print | Act::Tools | Act::Quick(_) => {
-                let result = (|| -> Result<()> {
-                    let mut cmd = std::process::Command::new(std::env::current_exe()?);
-                    cmd.arg("--editor");
-                    cmd.env(
-                        "AVAN_QUICK",
-                        if let Act::Quick(name) = a { name } else { "" },
-                    );
-                    cmd.env("AVAN_TOOLS", if a == Act::Tools { "1" } else { "0" });
-                    cmd.env("AVAN_PRINT", if a == Act::Print { "1" } else { "0" });
-                    if n > 0 && !self.home {
-                        cmd.arg(&self.state.tabs[i].path);
+            Act::Read | Act::Editor | Act::Print | Act::Tools | Act::Quick(_) => {
+                let tab = self.state.tabs.get(i).filter(|_| !self.home);
+                let path = tab.map(|t| t.path.clone());
+                let options = serde_json::json!({
+                    "embedded":true, "page":tab.map_or(1,|t|t.page),
+                    "marks":tab.map(|t|&t.marks),
+                    "lang":self.state.lang(),"light":self.state.theme==1,
+                    "read":a==Act::Read,"tools":a==Act::Tools,"print":a==Act::Print,
+                    "quick":if let Act::Quick(name)=a{name}else{""},
+                    "studio":std::env::current_exe().ok().and_then(|p|p.parent().map(|d|d.join("Studio/python.exe").is_file())).unwrap_or(false),
+                    "separate":self.state.separate,"restore":self.state.restore,"alwaysHome":self.state.always_home,
+                    "continuous":self.state.continuous,
+                });
+                let init = format!("window.squirrel={options};");
+                match crate::desktop::attach(window, self.proxy.clone(), path, &init) {
+                    Ok(editor) => {
+                        self.schedule(vec![]);
+                        self.down = None;
+                        self.ctrl = false;
+                        self.shift = false;
+                        self.editor = Some(editor);
                     }
-                    cmd.env(
-                        "AVAN_PAGE",
-                        if n > 0 && !self.home {
-                            self.state.tabs[i].page
-                        } else {
-                            1
-                        }
-                        .to_string(),
-                    )
-                    .env("AVAN_LANG", self.state.lang())
-                    .env(
-                        "AVAN_THEME",
-                        if self.state.theme == 1 {
-                            "light"
-                        } else {
-                            "dark"
-                        },
-                    )
-                    .spawn()?;
-                    Ok(())
-                })();
-                if let Err(e) = result {
-                    rfd::MessageDialog::new()
-                        .set_title("Squirrel PDF")
-                        .set_description(e.to_string())
-                        .show();
+                    Err(e) => {
+                        rfd::MessageDialog::new()
+                            .set_parent(window)
+                            .set_title("Squirrel PDF")
+                            .set_description(format!("Check the WebView2 runtime.\n{e}"))
+                            .show();
+                    }
                 }
                 return;
             }
             Act::Help => {
-                rfd::MessageDialog::new().set_parent(window).set_title("Squirrel PDF   •   0.8.1").set_description(self.t(
- "Library and tabs\nCtrl+O   Open PDFs    ·    Ctrl+Tab   Switch tabs\nCtrl+W   Close tab    ·    Ctrl+Shift+T   Reopen tab\nOn the library screen, use Resume to return to your last page.\n\nReading\nCtrl+F   Find text    ·    F3 / Shift+F3   Next / previous result\n← / →   Turn page    ·    G   Go to page    ·    R   Rotate view\n+ / −   Zoom    ·    0   Fit page    ·    Drag to pan\nF11   Focus    ·    Esc   Exit focus    ·    B / N   Add / next bookmark\nSplit shows the same page in the next tab.\n\nEditing and conversion\nCtrl+K   Find tools    ·    Ctrl+E   Editor    ·    Ctrl+P   Print\nSearch by task or star a tool for quick access. Open Help in the editor for guided steps and licenses. The editor uses WebView2. Reading history is saved in your Windows profile.",
+                rfd::MessageDialog::new().set_parent(window).set_title("Squirrel PDF   •   0.9.0").set_description(self.t(
+ "Library and tabs\nCtrl+O   Open PDFs    ·    Ctrl+Tab   Switch tabs\nCtrl+W   Close tab    ·    Ctrl+Shift+T   Reopen tab\nOn the library screen, use Resume to return to your last page.\n\nReading\nCtrl+F   Find text    ·    F3 / Shift+F3   Next / previous result\n← / →   Turn page    ·    G   Go to page    ·    R   Rotate view\n+ / −   Zoom    ·    0   Fit page    ·    Drag to pan\nF11   Focus    ·    Esc   Exit focus    ·    B / N   Add / next bookmark\nSplit shows the same page in the next tab.\n\nEditing and conversion\nCtrl+D   Continuous reading and selection    ·    Ctrl+Z   Undo history removal at home\nCtrl+K   Find tools    ·    Ctrl+E   Editor    ·    Ctrl+P   Print\nSearch by task or star a tool for quick access. Open Help in the editor for guided steps and licenses. The editor uses WebView2. Reading history is saved in your Windows profile.",
  "کتابخانه و تب‌ها\nباز کردن Ctrl+O   •   تعویض تب Ctrl+Tab\nبستن تب Ctrl+W   •   باز کردن دوبارهٔ تب Ctrl+Shift+T\nدکمهٔ «ادامه» شما را به آخرین صفحهٔ مطالعه برمی‌گرداند.\n\nمطالعه\nجست‌وجو Ctrl+F   •   نتیجهٔ بعدی F3   •   قبلی Shift+F3\nورق زدن با کلیدهای چپ و راست   •   رفتن به صفحه G   •   چرخش نما R\nبزرگ‌نمایی با + و −   •   نمایش کل صفحه با 0\nحالت تمرکز F11   •   خروج Esc   •   افزودن نشانک B   •   نشانک بعدی N\nحالت دو سند صفحهٔ متناظر تب بعدی را نشان می‌دهد.\n\nویرایش و تبدیل\nابزارها Ctrl+K   •   ویرایشگر Ctrl+E   •   چاپ Ctrl+P\nابزار را با نام یا کاربردش بیابید و ستاره‌دار کنید. برای راهنمای گام‌به‌گام و مجوزها، راهنمای ویرایشگر را باز کنید. ویرایشگر از WebView2 استفاده می‌کند. سابقهٔ مطالعه در حساب ویندوز ذخیره می‌شود.")).show();
                 return;
             }
@@ -495,6 +517,7 @@ impl App {
             }
             Act::File(ref p) => self.open(p.clone()),
             Act::Forget(ref path) => {
+                self.forgotten = Some((self.state.recent.clone(), self.state.favorites.clone()));
                 self.state.recent.retain(|t| &t.path != path);
                 self.state.favorites.retain(|p| p != path);
                 self.closed.retain(|p| p != path);
@@ -502,6 +525,7 @@ impl App {
                 return;
             }
             Act::Clear => {
+                self.forgotten = Some((self.state.recent.clone(), self.state.favorites.clone()));
                 self.offset = 0;
                 self.state.recent.clear();
                 self.closed.clear();
@@ -517,6 +541,12 @@ impl App {
                 self.counts.clear()
             }
             _ => return,
+        }
+        if self.state.continuous
+            && !self.home
+            && matches!(a, Act::Open | Act::File(_) | Act::Select(_) | Act::Reopen)
+        {
+            self.apply(Act::Read, window);
         }
         if matches!(
             a,
@@ -622,6 +652,15 @@ impl App {
         let n = self.state.tabs.len();
         let i = self.state.active;
         let a = match key {
+            KeyZ if self.ctrl && self.home => {
+                if let Some((recent, favorites)) = self.forgotten.take() {
+                    self.state.recent = recent;
+                    self.state.favorites = favorites;
+                    self.notice = self.state.save(&self.file).is_err()
+                }
+                return;
+            }
+            KeyD if self.ctrl && !self.home => Act::Read,
             KeyO if self.ctrl => Act::Open,
             KeyW if self.ctrl => Act::Close(i),
             Tab if self.ctrl && n > 0 => Act::Select((i + if self.shift { n - 1 } else { 1 }) % n),
@@ -669,25 +708,50 @@ impl App {
 }
 pub fn start() -> Result<()> {
     let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("Missing LocalAppData")?)
-        .join("AvanPDF");
+        .join("SquirrelPDF");
     fs::create_dir_all(&base)?;
     let lock = fs::OpenOptions::new()
         .create(true)
         .truncate(false)
         .write(true)
         .open(base.join("reader.lock"))?;
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let direct = args.first().is_some_and(|x| x == "--editor");
+    let separate = args.first().is_some_and(|x| x == "--new-window");
+    let paths: Vec<_> = args
+        .into_iter()
+        .skip(usize::from(direct || separate))
+        .filter_map(|p| std::path::absolute(p).ok())
+        .collect();
     let primary = lock.try_lock().is_ok();
+    let mut state = Session::load(&base.join("reader.json"));
+    if !primary && !direct && !separate && !state.separate && inbox::forward(&base, &paths) {
+        return Ok(());
+    }
+    let library = squirrel_pdf::reading::Library::open(&base.join("reading.sqlite")).ok();
+    if let Some(db) = &library {
+        for t in state.tabs.iter().chain(&state.recent) {
+            if let Ok(None) = db.get(&t.path) {
+                let _ = db.save(t);
+            }
+        }
+    }
     let file = base.join(if primary {
         "reader.json".to_string()
     } else {
         format!("reader-{}.json", std::process::id())
     });
-    let mut state = Session::load(&base.join("reader.json"));
+    if primary && state.restore && state.tabs.is_empty() && !direct {
+        state.tabs = std::mem::take(&mut state.last_tabs);
+        state.active = state.last_active.min(state.tabs.len().saturating_sub(1));
+    }
     if !primary
-        || (!state.tabs.is_empty()
+        || direct
+        || (!state.restore
+            && !state.tabs.is_empty()
             && rfd::MessageDialog::new()
                 .set_title("Squirrel PDF")
-                .set_description(avan::locale::get(
+                .set_description(squirrel_pdf::locale::get(
                     state.lang(),
                     "Restore the tabs from the interrupted session?",
                     "تب‌های نشست قبلی بازیابی شوند؟",
@@ -712,8 +776,16 @@ pub fn start() -> Result<()> {
         .with_min_inner_size(LogicalSize::new(860, 570))
         .build(&events)?;
     let tx = render::worker(events.create_proxy());
+    if primary {
+        let _ = inbox::listen(&base, events.create_proxy());
+    }
     let mut app = App {
-        home: state.tabs.is_empty(),
+        proxy: events.create_proxy(),
+        library,
+        editor: None,
+        editor_dirty: false,
+        forgotten: None,
+        home: state.tabs.is_empty() || state.always_home,
         state,
         file,
         tx,
@@ -735,8 +807,13 @@ pub fn start() -> Result<()> {
         shelf: 0,
         counts: Default::default(),
     };
-    for path in std::env::args_os().skip(1) {
-        app.open(path.into())
+    for path in paths {
+        app.open(path)
+    }
+    if direct {
+        app.apply(Act::Editor, &window)
+    } else if app.state.continuous && !app.home {
+        app.apply(Act::Read, &window)
     }
     app.persist();
     let mut drag = None;
@@ -745,9 +822,155 @@ pub fn start() -> Result<()> {
         *flow = ControlFlow::Wait;
         let scale = window.scale_factor();
         match e {
+            Event::UserEvent(Message::Open(paths)) => {
+                window.set_minimized(false);
+                window.set_focus();
+                let old = app.state.tabs.get(app.state.active).map(|t| t.path.clone());
+                for path in paths {
+                    if path.is_file()
+                        && path
+                            .extension()
+                            .is_some_and(|x| x.eq_ignore_ascii_case("pdf"))
+                    {
+                        app.open(path);
+                    }
+                }
+                if app.editor.is_some() {
+                    if let Some(index) = app
+                        .state
+                        .tabs
+                        .iter()
+                        .position(|t| Some(&t.path) == old.as_ref())
+                    {
+                        app.state.active = index;
+                    }
+                    if let Some(editor) = &app.editor {
+                        let _ = editor.view.evaluate_script("window.squirrelIncoming?.()");
+                    }
+                } else if app.state.continuous && !app.home {
+                    app.apply(Act::Read, &window)
+                }
+                app.persist()
+            }
+            Event::UserEvent(Message::Editor(msg)) => {
+                if app.editor.is_none() {
+                    return;
+                }
+                if let Some(body) = msg.strip_prefix("progress:") {
+                    if let Ok(state) = serde_json::from_str::<crate::desktop::ReturnState>(body) {
+                        if let Some(path) = app.editor.as_ref().and_then(|e| e.path(state.id)) {
+                            let mut tab = app
+                                .state
+                                .tabs
+                                .iter()
+                                .find(|t| t.path == path)
+                                .cloned()
+                                .unwrap_or_else(|| squirrel_pdf::session::Tab::new(path));
+                            tab.page = state.page.max(1);
+                            tab.marks = state.marks;
+                            if let Some(t) = app.state.tabs.iter_mut().find(|t| t.path == tab.path)
+                            {
+                                *t = tab.clone()
+                            }
+                            if let Some(db) = &app.library {
+                                let _ = db.save(&tab);
+                            }
+                        }
+                    }
+                    return;
+                } else if let Some(lang) = msg.strip_prefix("language:") {
+                    app.state.language = squirrel_pdf::locale::valid(lang).to_owned();
+                } else if msg == "theme:light" {
+                    app.state.theme = 1
+                } else if msg == "theme:dark" && app.state.theme == 1 {
+                    app.state.theme = 0
+                } else if let Some(body) = msg.strip_prefix("return:") {
+                    if let Ok(state) = serde_json::from_str::<crate::desktop::ReturnState>(body) {
+                        let editor = app.editor.take().unwrap();
+                        let target = editor.path(state.id);
+                        let _ = editor.view.focus_parent();
+                        drop(editor);
+                        app.editor_dirty = false;
+                        app.state.language = squirrel_pdf::locale::valid(&state.lang).to_owned();
+                        if state.theme == "light" {
+                            app.state.theme = 1;
+                        } else if app.state.theme == 1 {
+                            app.state.theme = 0;
+                        }
+                        window.set_theme(Some(if app.state.theme == 1 {
+                            Theme::Light
+                        } else {
+                            Theme::Dark
+                        }));
+                        if let Some(path) = target.filter(|p| p.is_file()) {
+                            app.open(path);
+                            let tab = &mut app.state.tabs[app.state.active];
+                            tab.page = state.page.max(1);
+                            tab.marks = state.marks;
+                            app.persist();
+                        }
+                        if state.action == "home" {
+                            app.home = true;
+                        }
+                        app.persist();
+                        window.set_focus();
+                    }
+                } else if let Some(body) = msg.strip_prefix("preferences:") {
+                    if let Ok([separate, restore, home, continuous]) =
+                        serde_json::from_str::<[bool; 4]>(body)
+                    {
+                        app.state.separate = separate;
+                        app.state.restore = restore;
+                        app.state.always_home = home;
+                        app.state.continuous = continuous;
+                        app.persist();
+                    }
+                } else if msg == "dirty" || msg == "clean" {
+                    app.editor_dirty = msg == "dirty";
+                } else if msg == "updates" {
+                    crate::platform::releases();
+                }
+            }
+            Event::WindowEvent {
+                event: WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. },
+                ..
+            } if app.editor.is_some() => {
+                if let Some(editor) = &app.editor {
+                    let _ = editor.view.set_bounds(crate::desktop::bounds(&window));
+                }
+                return;
+            }
+            Event::WindowEvent { ref event, .. }
+                if app.editor.is_some() && !matches!(event, WindowEvent::CloseRequested) =>
+            {
+                return
+            }
             Event::WindowEvent { event, .. } => match event {
                 WindowEvent::CloseRequested => {
+                    if app.editor_dirty
+                        && rfd::MessageDialog::new()
+                            .set_parent(&window)
+                            .set_title("Squirrel PDF")
+                            .set_description(app.t(
+                                "You have unsaved changes. Close Squirrel PDF anyway?",
+                                "تغییرات ذخیره نشده‌اند. برنامه بسته شود؟",
+                            ))
+                            .set_buttons(rfd::MessageButtons::YesNo)
+                            .show()
+                            != rfd::MessageDialogResult::Yes
+                    {
+                        return;
+                    }
                     app.state.remember();
+                    if primary {
+                        inbox::close(&base);
+                        app.state.last_tabs = if app.state.restore {
+                            app.state.tabs.clone()
+                        } else {
+                            vec![]
+                        };
+                        app.state.last_active = app.state.active;
+                    }
                     app.state.tabs.clear();
                     app.state.active = 0;
                     if primary {
@@ -791,6 +1014,71 @@ pub fn start() -> Result<()> {
                         } else {
                             tao::window::CursorIcon::Default
                         });
+                    }
+                }
+                WindowEvent::MouseInput {
+                    state: ElementState::Released,
+                    button: MouseButton::Right,
+                    ..
+                } => {
+                    if let Some(Act::Select(i) | Act::Close(i)) = app.at() {
+                        if let Some(tab) = app.state.tabs.get(i) {
+                            let path = tab.path.clone();
+                            let pinned = app.state.pinned.contains(&path);
+                            let list = [
+                                (
+                                    "pin",
+                                    if pinned {
+                                        app.t("Unpin tab", "آزاد کردن زبانه")
+                                    } else {
+                                        app.t("Pin tab", "سنجاق زبانه")
+                                    },
+                                ),
+                                ("favorite", app.t("Toggle favorite", "تغییر علاقه‌مندی")),
+                                (
+                                    "window",
+                                    app.t("Open in a new window", "باز کردن در پنجرهٔ جدید"),
+                                ),
+                                (
+                                    "split",
+                                    if app.state.independent {
+                                        app.t("Sync split pages", "هماهنگ کردن دو نما")
+                                    } else {
+                                        app.t("Independent split pages", "صفحه‌های مستقل در دو نما")
+                                    },
+                                ),
+                                ("close", app.t("Close tab", "بستن زبانه")),
+                            ];
+                            match popup(window.hwnd(), "", &list) {
+                                Some("pin") => {
+                                    if pinned {
+                                        app.state.pinned.retain(|p| p != &path)
+                                    } else {
+                                        app.state.pinned.push(path);
+                                    }
+                                    app.state.sort_pinned();
+                                    app.persist()
+                                }
+                                Some("favorite") => app.apply(Act::Pin(path), &window),
+                                Some("window") => {
+                                    if let Ok(exe) = std::env::current_exe() {
+                                        let _ = std::process::Command::new(exe)
+                                            .arg("--new-window")
+                                            .arg(path)
+                                            .spawn();
+                                    }
+                                }
+                                Some("split") => {
+                                    app.state.independent = !app.state.independent;
+                                    app.state.split = true;
+                                    app.state.active = i;
+                                    app.pan = (0, 0);
+                                    app.persist()
+                                }
+                                Some("close") => app.apply(Act::Close(i), &window),
+                                _ => {}
+                            }
+                        }
                     }
                 }
                 WindowEvent::MouseInput {
@@ -906,6 +1194,9 @@ pub fn start() -> Result<()> {
                 app.images.push(r);
             }
             Event::RedrawRequested(_) => {
+                if app.editor.is_some() {
+                    return;
+                }
                 let sz = window.inner_size();
                 if window.is_minimized() || sz.width == 0 || sz.height == 0 {
                     app.schedule(vec![]);
@@ -926,14 +1217,16 @@ pub fn start() -> Result<()> {
 
 // Build the native popup only while it is being used. Keep the saved code stable.
 fn language_menu(hwnd: isize, active: &str) -> Option<&'static str> {
-    use avan::locale::LANGUAGES;
+    popup(hwnd, active, &squirrel_pdf::locale::LANGUAGES)
+}
+fn popup<'a>(hwnd: isize, active: &str, items: &[(&'a str, &str)]) -> Option<&'a str> {
     use windows_sys::Win32::{Foundation::POINT, UI::WindowsAndMessaging::*};
     unsafe {
         let menu = CreatePopupMenu();
         if menu.is_null() {
             return None;
         }
-        for (i, (code, title)) in LANGUAGES.iter().enumerate() {
+        for (i, (code, title)) in items.iter().enumerate() {
             let name: Vec<u16> = title.encode_utf16().chain([0]).collect();
             let flags = MF_STRING
                 | if active == *code {
@@ -955,6 +1248,6 @@ fn language_menu(hwnd: isize, active: &str) -> Option<&'static str> {
             std::ptr::null(),
         );
         DestroyMenu(menu);
-        LANGUAGES.get((id as usize).checked_sub(1)?).map(|p| p.0)
+        items.get((id as usize).checked_sub(1)?).map(|p| p.0)
     }
 }

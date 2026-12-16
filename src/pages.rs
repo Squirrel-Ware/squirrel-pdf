@@ -78,7 +78,7 @@ pub(super) fn transform(d: &mut Document, job: &Job, inputs: &[&[u8]]) -> Result
             _ => (format!("1 0 0 1 {x:.4} {y:.4}"), w, h),
         };
         let optext = if let Some(obj) = stamp {
-            let alias = add_resource(&mut res, d, "XObject", "AvanStamp", obj.into())?;
+            let alias = add_resource(&mut res, d, "XObject", "SquirrelStamp", obj.into())?;
             let span = width.min(height) * 0.72;
             let (u, v) = (span * 0.8660254, span * 0.5);
             format!(
@@ -93,7 +93,7 @@ pub(super) fn transform(d: &mut Document, job: &Job, inputs: &[&[u8]]) -> Result
                 &mut res,
                 d,
                 "Font",
-                "AvanNum",
+                "SquirrelNum",
                 dictionary! {"Type"=>"Font","Subtype"=>"Type1","BaseFont"=>"Helvetica"}.into(),
             )?;
             let sz = (width.min(height) * 0.023).min(14.);

@@ -22,7 +22,7 @@ def sample(n):
     d = fitz.open()
     for i in range(n):
         p = d.new_page(width=520, height=640)
-        p.insert_text((55, 110), f"Avan Reader {i + 1}", fontsize=32)
+        p.insert_text((55, 110), f"Squirrel Reader {i + 1}", fontsize=32)
         p.insert_text((55, 180), "Test file for search and annotations.", fontsize=20)
         p.draw_rect((55, 220, 455, 350), color=(0, 0.4, 0.4), fill=(0.8, 0.95, 0.93))
     d.set_toc([[1, "Welcome", 1]])
@@ -75,10 +75,10 @@ if __name__ == "__main__":
     numbered = read(run("numbers", data))
     assert (
         numbered[2].get_text().strip().endswith("3")
-        and "Avan Reader" in numbered[2].get_text()
+        and "Squirrel Reader" in numbered[2].get_text()
     )
     stamped = read(run("watermark", data, bytes([45]) * 240000))
-    assert len(stamped[0].get_images()) == 1 and "Avan Reader" in stamped[0].get_text()
+    assert len(stamped[0].get_images()) == 1 and "Squirrel Reader" in stamped[0].get_text()
     assert stamped[0].get_pixmap().samples != read(data)[0].get_pixmap().samples
     print("Crop, page numbers and watermark passed")
     edited = read(run("assemble", data, order="3,1", turns=[270, 0, 90]))

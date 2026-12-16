@@ -222,7 +222,7 @@ const english = new Map(
     "بازهٔ صفحات معتبر نیست.": "Enter a valid page range.",
     "آماده‌سازی چاپ…": "Preparing to print…",
     "آماده‌سازی صفحهٔ": "Preparing page",
-    "راهنمای Squirrel PDF ۰٫۸٫۱": "Squirrel PDF 0.8.1 Help",
+    "راهنمای Squirrel PDF ۰٫۹٫۰": "Squirrel PDF 0.9.0 Help",
     "برای شروع، فایل PDF را روی پنجره بکشید. آخرین صفحه و نشانک‌ها روی همین دستگاه ذخیره می‌شوند.":
       "Drop a PDF onto the window to get started. Your last page and bookmarks are saved on this device.",
     "باز کردن سند　 Ctrl+O": "Open a document　 Ctrl+O",
@@ -282,7 +282,7 @@ export const languages = {
   de:"Deutsch", fr:"Français", es:"Español", ar:"العربية",
 };
 const supported = code => Object.hasOwn(languages,code) ? code : "en";
-let active=supported(localStorage.getItem("avan.language"));
+let active=supported(localStorage.getItem("squirrel.language"));
 function translated(englishText) {
   const clean=englishText.trim();
   const entry=translations[active]?.[clean];
@@ -342,6 +342,6 @@ export function localize(lang) {
   document.getElementById("langLabel").textContent=languages[active];
   btn.title=localText("Language","زبان")+" · "+languages[active];
   btn.setAttribute("aria-label", btn.title);
-  localStorage.setItem("avan.language", active);
+  localStorage.setItem("squirrel.language", active);
   window.ipc?.postMessage("language:" + active);
 }
