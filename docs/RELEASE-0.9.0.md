@@ -5,7 +5,6 @@ Windows 10/11 x64. Use a copy of important files when trying the preview. Keep t
 ## Choose a package
 
 - **Setup** installs for the current user, offers Studio and opens Windows Default Apps on request. Close previous versions before setup. Windows requires you to select the PDF association.
-- **Portable** includes Studio. Extract the entire archive and start SquirrelPDF.exe. It uses the same Windows profile as the installed version. It leaves preferences and document history on the computer.
 - **Core** is one executable. The native reader runs without Studio. Continuous reading, editing, forms, OCR and printing require an installed Microsoft Edge WebView2 Runtime. Certificate signing, image object extraction, Office layout tools and browser mode require Studio.
 
 ## How to try the update
@@ -19,4 +18,18 @@ Windows 10/11 x64. Use a copy of important files when trying the preview. Keep t
 
 ## Limits
 
-Windows runtime checks are pending. Input and many export operations have a 256 MiB limit. OCR groups searchable pages in batches of eight and still holds intermediate PDFs and the final output in memory. Printing up to 100 pages uses a lower pixel budget for larger jobs. Use smaller ranges for more detail. New labels use English fallback where a translation is unavailable. Clearing recent documents keeps bookmarks by design. See [privacy](PRIVACY.md).
+Automated Windows installation, PDF registration, Studio operations and uninstall checks passed. Linux workspace tests, including a 101-page OCR export, also passed. Physical printing and compatibility with every Windows configuration have not been verified. Input and many export operations have a 256 MiB limit. OCR groups searchable pages in batches of eight and still holds intermediate PDFs and the final output in memory. Printing up to 100 pages uses a lower pixel budget for larger jobs. Use smaller ranges for more detail. New labels use English fallback where a translation is unavailable. Clearing recent documents keeps bookmarks by design. See [privacy](PRIVACY.md).
+
+## Profile changes
+
+Version 0.9.0 uses a new SquirrelPDF profile and editor origin.
+Older settings and recovery drafts are not migrated automatically.
+
+## Security and verification
+
+- Rust formatting, tests, Clippy and Windows release compilation passed.
+- CodeQL checks passed for Rust, Python, JavaScript and Actions.
+- Third-party source archive checks passed.
+- The Windows runtime retains the patched QPDF 12.4.3 build.
+- The CycloneDX inventory does not enumerate every embedded native dependency.
+- Successful automated checks do not guarantee complete security.

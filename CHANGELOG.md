@@ -5,7 +5,12 @@
 - Integrated the on-demand editor into the reader window and added a continuous text-selection view.
 - Linked Save a copy to the active document and added a signing preview.
 - Added selective OCR for mixed pages, batch pause, a time estimate and smaller page groups.
-- Added SQLite reading state, pinned tabs, Explorer forwarding, split options, settings backup, utilities, portable packaging and automated workspace checks.
+- Added SQLite reading state, pinned tabs, Explorer forwarding, split options, settings backup, utilities and automated workspace checks.
+
+- Completed internal Squirrel PDF rebranding with a new profile and editor origin.
+- Added a standalone Core executable, SHA-256 manifests and a CycloneDX inventory.
+- Added optional GitHub build provenance attestations.
+- Passed automated Windows installation and Linux workspace checks.
 
 See [release notes and limits](docs/RELEASE-0.9.0.md).
 
