@@ -1,3 +1,11 @@
+# 0.9.1 Preview verification
+
+The Windows x64 build uses Rust 1.91.1, the MSVC target and Tao 0.36.0. The host was Linux. The Windows focus integration test was cross-compiled. Its execution, real Alt+Tab switching and installer execution on Windows remain pending. See [focus checks](docs/RELEASE-0.9.1.md).
+
+Linux checks cover shortcut filtering and modifier resets including 10,000 synthetic focus cycles, document operations, layout, bookmarks and search. These checks do not exercise the native Windows message pump. To run the Windows-only case on a Windows machine, use cargo test --locked --test focus. The Windows workflow includes this test through cargo test.
+
+---
+
 # 0.9.0 Preview verification
 
 Base commit 6a107ea261012a6a4bb44e8e251b35f4eb588a00. Prepared on Linux for Windows x64 with Rust 1.91.1 and the MSVC target. This is a cross-build. The installed Windows application has not been exercised in this environment.
