@@ -1,4 +1,4 @@
-Squirrel PDF Reader 0.9.0 | Third-party software notices
+Squirrel PDF Reader 0.9.1 | Third-party software notices
 
 * PDF.js 6.5.438 by Mozilla contributors, legacy build (Apache-2.0)
 * Tesseract.js 6.0.1 and Tesseract.js-core 6.1.2 (Apache-2.0).
@@ -18372,7 +18372,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
---- tao v0.34.8 Apache-2.0 ---
+--- tao v0.36.0 Apache-2.0 ---
 https://github.com/tauri-apps/tao
 
 Selected license: Apache-2.0

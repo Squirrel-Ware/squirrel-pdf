@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 Preview
+
+- Address a Windows keyboard deadlock while switching focus with Alt+Tab.
+- Suppress synthetic shortcut presses during activation and add a window responsiveness regression test.
+- See [upgrade notes](docs/RELEASE-0.9.1.md).
+
 ## 0.9.0 Preview
 
 - Integrated the on-demand editor into the reader window and added a continuous text-selection view.

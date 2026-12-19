@@ -2,7 +2,7 @@
 name = "squirrel-pdf"
 authors = ["Squirrel-Ware contributors"]
 repository = "https://github.com/Squirrel-Ware/squirrel-pdf"
-version = "0.9.0"
+version = "0.9.1"
 edition = "2021"
 license = "MIT"
 description = "Windows PDF reader with a Rust core, local OCR and document tools"
@@ -22,7 +22,7 @@ zip={ version = "=9.0.5", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 wry="0.53"
-tao="0.34"
+tao="=0.36.0"
 rfd={ version = "=0.15.4", default-features = false }
 include_dir="0.7"
 windows = {version="0.61",features=["Data_Pdf","Storage_Streams","Foundation","Win32_System_WinRT","Graphics_Imaging"]}
