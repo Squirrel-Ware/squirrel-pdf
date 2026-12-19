@@ -26,5 +26,5 @@ tzlocal==5.4.5
 uritools==7.0.3
 urllib3==2.8.0
 xlsxwriter==3.3.6
-PyMuPDF==1.26.6
+PyMuPDF==1.26.7
 playwright==1.62.0
