@@ -22,7 +22,7 @@ zip={ version = "=9.0.5", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 wry="0.53"
-tao="=0.36.0"
+tao="=0.37.3"
 rfd={ version = "=0.15.4", default-features = false }
 include_dir="0.7"
 windows = {version="0.61",features=["Data_Pdf","Storage_Streams","Foundation","Win32_System_WinRT","Graphics_Imaging"]}
