@@ -4,139 +4,88 @@
 
 ### Small software. Big possibilities.
 
-**Windows के लिए मुफ़्त और ओपन-सोर्स PDF रीडर**
+**Windows और Android के लिए मुफ्त PDF रीडर, एडिटर और अध्ययन सहायक।**
 
-<p align="center">
-<img src="https://img.shields.io/badge/Version-0.9.0_Preview-orange?style=flat-square" alt="Version"> <img src="https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square" alt="Windows"> <img src="https://img.shields.io/badge/Powered_by-Rust-black?style=flat-square&logo=rust" alt="Rust"> <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT"> <img src="https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square" alt="Free">
-</p>
+![Version](https://img.shields.io/badge/Version-1.0.0-blue?style=flat-square)
+![Windows](https://img.shields.io/badge/Windows-10%2F11_x64-0078D4?style=flat-square&logo=windows)
+![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android)
+![Rust](https://img.shields.io/badge/Windows_Core-Rust-black?style=flat-square&logo=rust)
+![License](https://img.shields.io/badge/Windows_License-MIT-green?style=flat-square)
+![Free](https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square)
 
-<p align="center">
-<img src="https://img.shields.io/github/stars/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Stars"> <img src="https://img.shields.io/github/forks/Squirrel-Ware/squirrel-pdf?style=flat-square&logo=github" alt="Forks"> <img src="https://img.shields.io/github/downloads/Squirrel-Ware/squirrel-pdf/total?style=flat-square" alt="Downloads">
-</p>
-
----
-
-## 🌐 भाषा चुनें
-
-<p align="center">
-<a href="../../README.md"><img src="https://flagcdn.com/w40/gb.png" width="25" alt="English"> <b>English</b></a> &nbsp; | &nbsp; <a href="../../docs/readme/fa.md"><img src="https://flagcdn.com/w40/ir.png" width="25" alt="Persian"> <b>فارسی</b></a> &nbsp; | &nbsp; <a href="../../docs/readme/zh.md"><img src="https://flagcdn.com/w40/cn.png" width="25" alt="Chinese"> <b>简体中文</b></a> &nbsp; | &nbsp; <a href="../../docs/readme/hi.md"><img src="https://flagcdn.com/w40/in.png" width="25" alt="Hindi"> <b>हिन्दी</b></a> &nbsp; | &nbsp; <a href="../../docs/readme/ar.md"><img src="https://flagcdn.com/w40/sa.png" width="25" alt="Arabic"> <b>العربية</b></a>
-</p>
+![Stars](https://img.shields.io/github/stars/Squirrel-Ware/squirrel-pdf?style=flat-square)
+![Forks](https://img.shields.io/github/forks/Squirrel-Ware/squirrel-pdf?style=flat-square)
+![Downloads](https://img.shields.io/github/downloads/Squirrel-Ware/squirrel-pdf/total?style=flat-square)
 
 ---
 
-## 📥 डाउनलोड करें
+## 🌐 अपनी भाषा चुनें
 
-<a href="https://github.com/Squirrel-Ware/squirrel-pdf/releases"><img src="https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download"></a>
+[🇬🇧 English](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/README.md) |
+[🇮🇷 فارسی](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/readme/fa.md) |
+[🇨🇳 简体中文](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/readme/zh.md) |
+[🇮🇳 हिन्दी](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/readme/hi.md) |
+[🇸🇦 العربية](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/readme/ar.md)
 
-**[0.9.0 Preview](../RELEASE-0.9.0.md) · Windows 10/11 x64**
+---
 
-[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) · [🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
+## 📥 Squirrel PDF डाउनलोड करें
+
+**[Squirrel PDF v1.0.0](https://github.com/Squirrel-Ware/squirrel-pdf/releases/tag/v1.0.0)**
+
+### 🖥️ Windows
+
+[![Windows Download](https://img.shields.io/badge/Download-Windows_x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-Setup-x64.exe)
+
+### 📱 Android
+
+[![ARM64](https://img.shields.io/badge/Download-ARM64--v8a-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-Android-arm64-v8a.apk)
+
+[![x86_64](https://img.shields.io/badge/Download-x86__64-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-Android-x86_64.apk)
+
+[![Universal](https://img.shields.io/badge/Download-Universal-2196F3?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-Android-Universal.apk)
+
+अधिकांश आधुनिक Android उपकरणों के लिए ARM64-v8a अनुशंसित है।
+
+[📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases) |
+[💻 Windows Source](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-Source.zip) |
+[🔐 SHA-256](https://github.com/Squirrel-Ware/squirrel-pdf/releases/download/v1.0.0/Squirrel-PDF-1.0.0-SHA256SUMS.txt)
 
 </div>
 
-
-## नई सुविधाएँ
-
-- एक विंडो में रीडर और एडिटर।
-- Ctrl+D से लगातार पढ़ना और टेक्स्ट चयन।
-- Ctrl+E से संपादन मोड।
-- स्कैन किए गए पृष्ठों के लिए चयनात्मक ऑफ़लाइन OCR।
-- स्वतंत्र बुकमार्क और पिन किए गए टैब।
-- नई सेटिंग्स और दस्तावेज़ प्रबंधन टूल।
-- Setup और Core पैकेज।
-
-## महत्वपूर्ण जानकारी
-
-Core संस्करण Windows प्रोफ़ाइल में सेटिंग्स रखता है।
-पुरानी सेटिंग्स और रिकवरी ड्राफ्ट स्वतः स्थानांतरित नहीं होते।
-यह हस्ताक्षर रहित पूर्वावलोकन है।
-महत्वपूर्ण दस्तावेज़ों की मूल प्रतियाँ सुरक्षित रखें।
-
-स्वचालित Windows और वर्कस्पेस परीक्षण सफल रहे हैं,
-लेकिन पूर्ण सुरक्षा या संगतता की गारंटी नहीं है।
-
-
-
 ---
 
-## 👋 Squirrel PDF के बारे में
+Squirrel-Ware द्वारा विकसित। Windows संस्करण MIT लाइसेंस के अंतर्गत ओपन-सोर्स है और Android संस्करण मुफ्त क्लोज्ड-सोर्स सॉफ्टवेयर है।
 
-**Squirrel PDF**, **Squirrel-Ware** द्वारा विकसित Windows के लिए एक मुफ़्त, हल्का और ओपन-सोर्स PDF रीडर और एडिटर है। इसका मुख्य भाग Rust पर आधारित है।
+## 🖥️ Windows की विशेषताएँ
 
-हमारा उद्देश्य सरल, उपयोगी और हल्का सॉफ्टवेयर बनाना है।
+- Rust आधारित नेटिव PDF रीडर
+- PDF संपादन, हस्तलेखन, टिप्पणियाँ और हस्ताक्षर
+- ऑफलाइन OCR, संपीड़न और पृष्ठ प्रबंधन
+- नोटबुक, ऑडियो रिकॉर्डिंग और अध्ययन उपकरण
+- डार्क मोड और नौ इंटरफेस भाषाएँ
+- मैनुअल और वैकल्पिक स्वचालित अपडेट जाँच
 
-## ✨ मुख्य विशेषताएँ
+## 📱 Android की विशेषताएँ
 
-- 📖 PDF पढ़ना और नेविगेशन
-- 📝 PDF संपादन और टिप्पणियाँ
-- 🛠️ दस्तावेज़ों के लिए 39 टूल
-- 🔍 अंग्रेज़ी और फ़ारसी ऑफ़लाइन OCR
-- 📑 PDF पृष्ठों का प्रबंधन
-- 🧩 वैकल्पिक Studio के उन्नत टूल
-- 🔄 समर्थित दस्तावेज़ प्रारूपों में रूपांतरण
-- 🌍 नौ इंटरफ़ेस भाषाएँ
-- 🔒 स्थानीय दस्तावेज़ प्रोसेसिंग
-- 💬 अपने क्रेडेंशियल के साथ वैकल्पिक ऑनलाइन अनुवाद
-- 🦀 Rust कोर
-- 🔓 मूल एप्लिकेशन कोड MIT लाइसेंस के अंतर्गत
+- PDF, SQPDF, EPUB और समर्थित Office दस्तावेज़
+- हस्तलेखन, टिप्पणियाँ, हस्ताक्षर और चित्र जोड़ना
+- ऑडियो रिकॉर्डिंग और टेक्स्ट-टू-स्पीच
+- रीडिंग प्रोफाइल, नोटबुक और अध्ययन उपकरण
+- दस्तावेज़ लाइब्रेरी, पसंदीदा और छिपी फाइलें
+- बहुभाषी इंटरफेस और अपडेट जाँच
 
-## 📸 स्क्रीनशॉट
+## 📸 Windows Screenshots (Earlier Builds)
 
-### 📖 PDF रीडर
+![Reader](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/reader-preview.png?raw=true)
 
-![PDF Reader](../reader-preview.png)
+![Editor](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/editor-preview.png?raw=true)
 
-### 📝 PDF एडिटर
+![Settings](https://github.com/Squirrel-Ware/squirrel-pdf/blob/main/docs/settings-0.9.png?raw=true)
 
-![PDF Editor](../editor-preview.png)
+## 🔐 सुरक्षा और अखंडता
 
-## 💻 सिस्टम आवश्यकताएँ
-
-- Windows 10 या Windows 11, 64-बिट
-- एडिटर के लिए Microsoft Edge WebView2
-- Studio वैकल्पिक है।
-- Studio के लिए अलग से Python या Microsoft Office आवश्यक नहीं है।
-
-## 🚀 इंस्टॉलेशन
-
-1. Windows x64 इंस्टॉलर डाउनलोड करें।
-2. SHA-256 चेकसम की पुष्टि करें।
-3. इंस्टॉल या अपग्रेड करने से पहले ऐप और एडिटर टैब बंद करें।
-4. इंस्टॉलर चलाएँ।
-5. आवश्यकता के अनुसार Studio चुनें।
-6. Squirrel PDF शुरू करें।
-
-Windows की Default apps सेटिंग में इसे डिफ़ॉल्ट PDF रीडर बना सकते हैं।
-
-## 🌐 इंटरफ़ेस भाषाएँ
-
-अंग्रेज़ी, फ़ारसी, सरल चीनी, रूसी, हिन्दी, जर्मन, फ़्रेंच, स्पेनिश और अरबी।
-
-इंटरफ़ेस भाषा और OCR भाषा अलग हैं। ऑफ़लाइन OCR वर्तमान में अंग्रेज़ी और फ़ारसी का समर्थन करता है।
-
-टूल खोजने के लिए Ctrl+K और सहायता के लिए F1 दबाएँ।
-
-## 🛡️ सुरक्षा और गोपनीयता
-
-यह डिजिटल हस्ताक्षर रहित पूर्वावलोकन संस्करण है। पूर्ण सुरक्षा या स्थिरता की गारंटी नहीं है। महत्वपूर्ण दस्तावेज़ों का बैकअप रखें और निर्यात की गई फ़ाइलों की जाँच करें।
-
-रूपांतरण में मूल लेआउट पूरी तरह सुरक्षित नहीं रह सकता। हस्तलिखित पाठ और समीकरणों की पहचान की मैन्युअल जाँच करें।
-
-## 📚 दस्तावेज़
-
-- [0.9.0 रिलीज़ नोट्स](../releases/v0.9.0/hi.md)
-- [तकनीकी दस्तावेज़ और बिल्ड गाइड — अंग्रेज़ी](../../README.md#building)
-- [गोपनीयता नीति](../PRIVACY.md)
-- [सुरक्षा नीति](../../SECURITY.md)
-- [योगदान गाइड](../../CONTRIBUTING.md)
-- [MIT लाइसेंस](../../LICENSE)
-- [तृतीय-पक्ष लाइसेंस](../../THIRD-PARTY-NOTICES.txt)
-
-## ⭐ प्रोजेक्ट का समर्थन करें
-
-यदि सॉफ्टवेयर उपयोगी लगे, तो GitHub पर Star दें, समस्याएँ रिपोर्ट करें या नई सुविधाएँ सुझाएँ।
-
-[समस्या रिपोर्ट करें](https://github.com/Squirrel-Ware/squirrel-pdf/issues)
+Android APK पर Squirrel-Ware के डिजिटल हस्ताक्षर हैं। SHA-256 चेकसम उपलब्ध हैं। Windows संस्करण फिलहाल अहस्ताक्षरित है।
 
 ---
 
@@ -146,6 +95,10 @@ Windows की Default apps सेटिंग में इसे डिफ़�
 
 **Small software. Big possibilities.**
 
-[🏠 GitHub](https://github.com/Squirrel-Ware) · [💻 Source Code](https://github.com/Squirrel-Ware/squirrel-pdf) · [📦 Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
+[GitHub](https://github.com/Squirrel-Ware) |
+[Telegram](https://t.me/Squirrel_Ware) |
+[Releases](https://github.com/Squirrel-Ware/squirrel-pdf/releases)
+
+⭐ यदि आपको Squirrel PDF पसंद है, तो GitHub रिपॉजिटरी को Star दें!
 
 </div>
